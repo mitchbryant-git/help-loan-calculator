@@ -1,3 +1,6 @@
+import { ListOrdered } from 'lucide-react';
+import { PrecisionStripes } from './PrecisionHousing';
+import { formatFinancialYear } from './financialYear';
 import { useState } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 
@@ -37,7 +40,7 @@ export default function YearTable({ timelineData }) {
 
   return (
     <section
-      className="year-table mb-colour-card overflow-hidden"
+      className="year-table precision-housing precision-housing--blue"
       style={{ '--card-accent': 'var(--mb-sky)' }}
       aria-labelledby="year-table-title"
     >
@@ -49,9 +52,10 @@ export default function YearTable({ timelineData }) {
         onClick={() => setIsOpen((open) => !open)}
       >
         <span className="year-table__heading">
+          <span className="precision-section-icon"><ListOrdered size={20} aria-hidden="true" /></span>
           <span>
             <span className="year-table__eyebrow">Projection ledger</span>
-            <span id="year-table-title" className="year-table__title">Year-by-year breakdown</span>
+            <span id="year-table-title" className="year-table__title">Financial year breakdown</span>
             <span className="year-table__description">
               Follow the income, indexation, repayments and closing balance behind your estimate.
             </span>
@@ -59,23 +63,24 @@ export default function YearTable({ timelineData }) {
         </span>
 
         <span className="year-table__toggle-label">
-          <span>{isOpen ? 'Hide years' : `${timelineData.length} years`}</span>
+          <span>{timelineData.length} {timelineData.length === 1 ? "year" : "years"}</span>
           <span className="year-table__toggle-icon">
             {isOpen ? <ChevronUp size={19} aria-hidden="true" /> : <ChevronDown size={19} aria-hidden="true" />}
           </span>
         </span>
+        <PrecisionStripes />
       </button>
 
       {isOpen ? (
-        <div id={regionId} className="year-table__content">
+        <div id={regionId} className="year-table__content precision-insert precision-ledger-insert">
           <div className="year-table__mobile-list sm:hidden">
             {timelineData.map((row) => (
-              <article key={row.year} className="year-table__year-card" aria-labelledby={`year-${row.year}`}>
-                <header className="year-table__year-card-header">
+              <details key={formatFinancialYear(row.year)} className="year-table__year-card" aria-labelledby={`year-${row.year}`}>
+                <summary className="year-table__year-card-header">
                   <div>
-                    <p className="year-table__year-kicker">Projection year</p>
+                    <p className="year-table__year-kicker">Financial year</p>
                     <h3 id={`year-${row.year}`} className="year-table__year">
-                      {row.year}
+                      {formatFinancialYear(row.year)}
                     </h3>
                     {row.age ? <p className="year-table__age">Age {row.age}</p> : null}
                   </div>
@@ -84,7 +89,8 @@ export default function YearTable({ timelineData }) {
                     <p>Closing balance</p>
                     <strong>{formatCurrency(row.endBalance)}</strong>
                   </div>
-                </header>
+                <ChevronDown size={16} className="precision-ledger-chevron" aria-hidden="true" />
+                </summary>
 
                 <dl className="year-table__mobile-metrics">
                   <MobileMetric
@@ -110,16 +116,16 @@ export default function YearTable({ timelineData }) {
                 </dl>
 
                 <EventNotes notes={row.notes} />
-              </article>
+              </details>
             ))}
           </div>
 
           <div className="year-table__desktop-wrap hidden sm:block">
             <table className="year-table__desktop">
-              <caption className="sr-only">Projected HELP debt by year</caption>
+              <caption className="sr-only">Projected HELP debt by financial year</caption>
               <thead>
                 <tr>
-                  <th scope="col">Year and age</th>
+                  <th scope="col">Financial year and age</th>
                   <th scope="col">Income</th>
                   <th scope="col">Indexation added</th>
                   <th scope="col">Compulsory repaid</th>
@@ -129,9 +135,9 @@ export default function YearTable({ timelineData }) {
               </thead>
               <tbody>
                 {timelineData.map((row) => (
-                  <tr key={row.year}>
+                  <tr key={formatFinancialYear(row.year)}>
                     <th scope="row">
-                      <span className="year-table__desktop-year">{row.year}</span>
+                      <span className="year-table__desktop-year">{formatFinancialYear(row.year)}</span>
                       {row.age ? <span className="year-table__desktop-age">Age {row.age}</span> : null}
                     </th>
                     <td>
@@ -155,6 +161,7 @@ export default function YearTable({ timelineData }) {
                     </td>
                     <td className="year-table__desktop-balance">
                       <span>{formatCurrency(row.endBalance)}</span>
+                      <span className="precision-ledger-balance-track" aria-hidden="true"><i style={{ width: String(Math.min(100, row.endBalance / Math.max(1, timelineData[0].startBalance) * 100)) + "%" }} /></span>
                     </td>
                   </tr>
                 ))}

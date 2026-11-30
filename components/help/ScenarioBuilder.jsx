@@ -1,12 +1,14 @@
+import { PrecisionHeading } from './PrecisionHousing';
+import { formatFinancialYear, financialYearSuffix } from './financialYear';
 import {
-  BriefcaseBusiness,
+  ArrowUp,
+  ArrowDown,
+  DollarSign,
   ChevronDown,
-  CircleDollarSign,
-  PauseCircle,
+  Pause,
   Plus,
   Sparkles,
   Trash2,
-  TrendingDown,
 } from 'lucide-react';
 import { useId } from 'react';
 
@@ -16,30 +18,30 @@ const PANELS = {
   voluntary: {
     title: 'Extra repayment',
     description: 'Test what happens if you pay an extra amount before indexation.',
-    icon: CircleDollarSign,
-    colour: 'var(--mb-mint-deep)',
+    icon: DollarSign,
+    colour: 'var(--mb-mint)',
   },
   promotion: {
     title: 'Promotion or pay rise',
     description: 'Add a larger one-off income increase in a future year.',
-    icon: BriefcaseBusiness,
+    icon: ArrowUp,
     colour: 'var(--mb-yellow)',
   },
   break: {
     title: 'Career break',
     description: 'Model travel, caregiving or another period without income.',
-    icon: PauseCircle,
+    icon: Pause,
     colour: 'var(--mb-sky)',
   },
   reduction: {
     title: 'Pay reduction',
     description: 'Test part-time work, a career change or another income drop.',
-    icon: TrendingDown,
+    icon: ArrowDown,
     colour: 'var(--mb-pink)',
   },
 };
 
-function CompactField({ label, value, onChange, suffix, width = 'flex-1' }) {
+function CompactField({ label, value, onChange, suffix, fiscal, width = 'flex-1' }) {
   const id = useId();
 
   return (
@@ -47,15 +49,15 @@ function CompactField({ label, value, onChange, suffix, width = 'flex-1' }) {
       <label htmlFor={id} className="mb-1.5 block font-instrument text-[9px] font-bold uppercase tracking-[0.1em] text-[var(--mb-muted)]">
         {label}
       </label>
-      <div className="relative">
+      <div className="precision-field-well">
         <input
           id={id}
           type="number"
           value={value}
           onChange={(event) => onChange(event.target.value)}
-          className="w-full rounded-xl border border-black/20 bg-white px-3 py-3 pr-8 font-mono text-sm font-bold text-[var(--mb-ink)] outline-none transition focus:border-[var(--mb-mint-deep)] focus:ring-4 focus:ring-[var(--mb-mint)]/15"
+          className="precision-number"
         />
-        {suffix ? <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[var(--mb-muted)]">{suffix}</span> : null}
+        {fiscal ? <span className="precision-fy-suffix" aria-hidden="true">{financialYearSuffix(value)}</span> : suffix ? <span aria-hidden="true">{suffix}</span> : null}
       </div>
     </div>
   );
@@ -66,9 +68,9 @@ function ScenarioPanel({ kind, count, children }) {
   const Icon = panel.icon;
 
   return (
-    <details className="group rounded-xl border-2 border-black/75 bg-[var(--mb-paper)]">
-      <summary className="flex cursor-pointer list-none items-center gap-3 p-4 marker:hidden">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border-2 border-black bg-[var(--panel-colour)]" style={{ '--panel-colour': panel.colour }}>
+    <details className="group precision-event">
+      <summary className="precision-event-summary">
+        <span className="precision-event-icon" style={{ '--panel-colour': panel.colour }}>
           <Icon size={19} className="text-[var(--mb-ink)]" />
         </span>
         <span className="min-w-0 flex-1">
@@ -80,7 +82,7 @@ function ScenarioPanel({ kind, count, children }) {
         ) : null}
         <ChevronDown size={18} className="shrink-0 text-[var(--mb-muted)] transition-transform group-open:rotate-180" />
       </summary>
-      <div className="border-t border-black/10 p-4">{children}</div>
+      <div className="precision-event-body">{children}</div>
     </details>
   );
 }
@@ -90,9 +92,9 @@ function AddButton({ onClick }) {
     <button
       type="button"
       onClick={onClick}
-      className="flex h-[42px] items-center justify-center gap-1.5 self-end rounded-xl bg-[var(--mb-ink)] px-4 font-impact text-[10px] uppercase tracking-[0.1em] text-white transition hover:-translate-y-0.5 hover:bg-[var(--mb-mint-deep)] focus:outline-none focus:ring-4 focus:ring-[var(--mb-mint)]/25"
+      className="precision-add-event"
     >
-      <Plus size={15} /> Add
+      <Plus size={15} aria-hidden="true" /> Add event
     </button>
   );
 }
@@ -126,54 +128,46 @@ export default function ScenarioBuilder({
   reduction,
 }) {
   return (
-    <section className="mb-colour-card rounded-[28px] border border-black/15 p-5 sm:p-6" style={{ '--card-accent': 'var(--mb-yellow)' }} aria-labelledby="scenario-builder-title">
-      <div className="-mx-5 -mt-5 mb-5 flex items-start gap-3 rounded-t-[14px] border-b-2 border-black bg-[var(--mb-yellow)] px-5 py-4 sm:-mx-6 sm:-mt-6 sm:px-6">
-        <span className="mt-0.5 rounded-lg border-2 border-black bg-[var(--mb-paper)] p-2.5 text-[var(--mb-ink)]">
-          <Sparkles size={19} />
-        </span>
-        <div>
-          <p className="font-impact text-[10px] uppercase tracking-[0.14em] text-[var(--mb-ink)]">Optional</p>
-          <h2 id="scenario-builder-title" className="mt-1 font-anybody text-xl font-extrabold tracking-[-0.03em] text-[var(--mb-ink)]">What could change?</h2>
-          <p className="mt-1 font-instrument text-xs leading-relaxed text-[var(--mb-muted)]">Add only the life events you want to test. Your original path remains available for comparison.</p>
-        </div>
-      </div>
-
-      <div className="space-y-3">
+    <section className="precision-housing precision-housing--yellow" aria-labelledby="scenario-builder-title">
+      <PrecisionHeading title="What could change?" id="scenario-builder-title" icon={Sparkles} detail="Add only the life events you want to test." />
+      <div className="precision-insert precision-events-insert">
         <ScenarioPanel kind="voluntary" count={voluntary.items.length}>
-          <div className="flex flex-wrap items-end gap-2">
-            <CompactField label="Year" value={voluntary.temp.year} onChange={(year) => voluntary.setTemp({ ...voluntary.temp, year })} width="w-24" />
+          <div className="precision-event-form">
+            <CompactField label="Financial year" fiscal value={voluntary.temp.year} onChange={(year) => voluntary.setTemp({ ...voluntary.temp, year })}  />
             <CompactField label="Amount" value={voluntary.temp.amount} onChange={(amount) => voluntary.setTemp({ ...voluntary.temp, amount })} suffix="$" />
             <AddButton onClick={() => voluntary.add()} />
           </div>
-          <ItemList items={voluntary.items} renderItem={(item) => `${formatCurrency(item.amount)} in ${item.year}`} onRemove={voluntary.remove} />
+          <ItemList items={voluntary.items} renderItem={(item) => `${formatCurrency(item.amount)} in ${formatFinancialYear(item.year)}`} onRemove={voluntary.remove} />
         </ScenarioPanel>
 
         <ScenarioPanel kind="promotion" count={promotion.items.length}>
-          <div className="flex flex-wrap items-end gap-2">
-            <CompactField label="Year" value={promotion.temp.year} onChange={(year) => promotion.setTemp({ ...promotion.temp, year })} width="w-24" />
+          <div className="precision-event-form">
+            <CompactField label="Financial year" fiscal value={promotion.temp.year} onChange={(year) => promotion.setTemp({ ...promotion.temp, year })}  />
             <CompactField label="Increase" value={promotion.temp.percent} onChange={(percent) => promotion.setTemp({ ...promotion.temp, percent })} suffix="%" />
             <AddButton onClick={() => promotion.add()} />
           </div>
-          <ItemList items={promotion.items} renderItem={(item) => `+${item.percent}% income in ${item.year}`} onRemove={promotion.remove} />
+          <ItemList items={promotion.items} renderItem={(item) => `+${item.percent}% income in ${formatFinancialYear(item.year)}`} onRemove={promotion.remove} />
         </ScenarioPanel>
 
         <ScenarioPanel kind="break" count={careerBreak.items.length}>
-          <div className="flex flex-wrap items-end gap-2">
-            <CompactField label="Start" value={careerBreak.temp.startYear} onChange={(startYear) => careerBreak.setTemp({ ...careerBreak.temp, startYear })} width="w-24" />
+          <div className="precision-event-form">
+            <CompactField label="Start FY" fiscal value={careerBreak.temp.startYear} onChange={(startYear) => careerBreak.setTemp({ ...careerBreak.temp, startYear })}  />
             <CompactField label="Duration" value={careerBreak.temp.duration} onChange={(duration) => careerBreak.setTemp({ ...careerBreak.temp, duration })} suffix="yrs" />
             <AddButton onClick={() => careerBreak.add()} />
           </div>
-          <ItemList items={careerBreak.items} renderItem={(item) => `${item.duration} ${Number(item.duration) === 1 ? 'year' : 'years'} from ${item.startYear}`} onRemove={careerBreak.remove} />
+          <ItemList items={careerBreak.items} renderItem={(item) => `${item.duration} ${Number(item.duration) === 1 ? 'year' : 'years'} from ${formatFinancialYear(item.startYear)}`} onRemove={careerBreak.remove} />
         </ScenarioPanel>
 
         <ScenarioPanel kind="reduction" count={reduction.items.length}>
-          <div className="flex flex-wrap items-end gap-2">
-            <CompactField label="Year" value={reduction.temp.year} onChange={(year) => reduction.setTemp({ ...reduction.temp, year })} width="w-24" />
+          <div className="precision-event-form">
+            <CompactField label="Financial year" fiscal value={reduction.temp.year} onChange={(year) => reduction.setTemp({ ...reduction.temp, year })}  />
             <CompactField label="Decrease" value={reduction.temp.percent} onChange={(percent) => reduction.setTemp({ ...reduction.temp, percent })} suffix="%" />
             <AddButton onClick={() => reduction.add()} />
           </div>
-          <ItemList items={reduction.items} renderItem={(item) => `-${item.percent}% income in ${item.year}`} onRemove={reduction.remove} />
+          <ItemList items={reduction.items} renderItem={(item) => `-${item.percent}% income in ${formatFinancialYear(item.year)}`} onRemove={reduction.remove} />
         </ScenarioPanel>
+        <p className="precision-events-note">Your original path remains available for comparison.</p>
+        <a className="precision-see-impact" href="#repayment-timeline">See the impact <span aria-hidden="true">→</span></a>
       </div>
     </section>
   );

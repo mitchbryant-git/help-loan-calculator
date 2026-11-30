@@ -1,4 +1,7 @@
+import { PrecisionHeading } from './PrecisionHousing';
+import { formatFinancialYear } from './financialYear';
 import dynamic from 'next/dynamic';
+import { ChartLine } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
 
 import { formatCurrency } from '../../lib/hecsRates';
@@ -6,22 +9,22 @@ import { formatCurrency } from '../../lib/hecsRates';
 const EVENT_TYPES = {
   voluntary: {
     label: 'Extra repayment',
-    colour: '#19E6C1',
+    colour: '#08D8B8',
     symbol: '$',
   },
   promotion: {
     label: 'Promotion or pay rise',
-    colour: '#FFD21C',
+    colour: '#F8D018',
     symbol: '↑',
   },
   break: {
     label: 'Career break',
-    colour: '#008CFF',
+    colour: '#0068D8',
     symbol: 'II',
   },
   reduction: {
     label: 'Pay reduction',
-    colour: '#F53678',
+    colour: '#F84878',
     symbol: '↓',
   },
 };
@@ -62,8 +65,8 @@ const TimelineChart = dynamic(
       return (
         <div className="timeline-tooltip">
           <div className="timeline-tooltip__heading">
-            <span>Projection year</span>
-            <strong>{row.year}</strong>
+            <span>Financial year</span>
+            <strong>{formatFinancialYear(row.year)}</strong>
             {row.age ? <i>Age {row.age}</i> : null}
           </div>
 
@@ -109,7 +112,7 @@ const TimelineChart = dynamic(
         <g
           className="timeline-event-marker"
           transform={`translate(${cx + marker.offset}, ${cy})`}
-          aria-label={`${marker.label}: ${marker.description} in ${marker.year}`}
+          aria-label={`${marker.label}: ${marker.description} in ${formatFinancialYear(marker.year)}`}
         >
           <circle r="13" fill="#FFFaf1" stroke="#101820" strokeWidth="2" />
           <circle r="10" fill={marker.colour} stroke="#101820" strokeWidth="1" />
@@ -142,35 +145,46 @@ const TimelineChart = dynamic(
         if (Number.isInteger(index) && data[index]) onActiveRow(data[index]);
       };
 
+      const maxBalance = Math.max(0, ...data.flatMap((row) => [row.endBalance || 0, row.baseBalance || 0]));
+      const magnitude = 10 ** Math.floor(Math.log10(Math.max(1, maxBalance / 5)));
+      const interval = [1, 2, 5, 10].find((step) => step * magnitude * 5 >= maxBalance) * magnitude;
+      const upper = Math.max(interval, Math.ceil(maxBalance / interval) * interval);
+      const ticks = Array.from({ length: Math.round(upper / interval) + 1 }, (_, index) => index * interval);
+      const activePoint = data.find((row) => row.year === activeYear);
       return (
         <ResponsiveContainer
           width="100%"
           height="100%"
           minWidth={0}
-          minHeight={300}
-          initialDimension={{ width: 640, height: 330 }}
+          minHeight={0}
+          initialDimension={{ width: 640, height: 232 }}
         >
           <AreaChart
             data={data}
-            margin={{ top: 24, right: 10, left: -10, bottom: 2 }}
+            margin={{ top: 10, right: 30, left: -14, bottom: 3 }}
             onClick={activatePoint}
             onMouseMove={activatePoint}
             onTouchMove={activatePoint}
             onTouchStart={activatePoint}
           >
+            <defs><linearGradient id="hecs-pink-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#F84878" stopOpacity={0.43} /><stop offset="100%" stopColor="#F84878" stopOpacity={0.06} /></linearGradient></defs>
             <CartesianGrid stroke="rgba(255,250,241,0.12)" strokeDasharray="3 6" vertical={false} />
             <XAxis
               dataKey="year"
+              interval={data.length > 8 ? "preserveStartEnd" : 0}
+              tickFormatter={formatFinancialYear}
               tick={{ fontSize: 10, fill: 'rgba(255,250,241,0.62)', fontWeight: 700 }}
               tickLine={false}
               axisLine={{ stroke: 'rgba(255,250,241,0.18)' }}
-              minTickGap={26}
+              minTickGap={43}
             />
             <YAxis
               tick={{ fontSize: 10, fill: 'rgba(255,250,241,0.62)', fontWeight: 700 }}
               tickLine={false}
               axisLine={false}
-              tickFormatter={(value) => `$${Math.round(value / 1000)}k`}
+              tickFormatter={(value) => value < 1000 ? formatCurrency(value) : `$${value / 1000}k`}
+              domain={[0, upper]}
+              ticks={ticks}
               width={47}
             />
             <Tooltip
@@ -212,12 +226,12 @@ const TimelineChart = dynamic(
               type="monotone"
               dataKey="endBalance"
               name="Current path"
-              stroke="#19E6C1"
+              stroke="#F84878"
               strokeWidth={4}
-              fill="#19E6C1"
-              fillOpacity={0.13}
+              fill="url(#hecs-pink-fill)"
+              fillOpacity={1}
               dot={false}
-              activeDot={{ r: 6, fill: '#FFFaf1', stroke: '#19E6C1', strokeWidth: 4 }}
+              activeDot={{ r: 6, fill: '#FFFaf1', stroke: '#F84878', strokeWidth: 4 }}
               isAnimationActive={false}
             />
 
@@ -230,6 +244,9 @@ const TimelineChart = dynamic(
                 strokeDasharray="3 6"
               />
             ) : null}
+
+            {activePoint ? <ReferenceDot x={activePoint.year} y={activePoint.endBalance} r={5}
+              fill="#fffaf1" stroke="#F84878" strokeWidth={3} zIndex={900} ifOverflow="visible" /> : null}
 
             {eventMarkers.map((marker) => (
               <ReferenceDot
@@ -365,6 +382,8 @@ export default function Timeline({
   const activeEvents = activeRow?.events || [];
   const activeRepayment = repaymentFor(activeRow);
   const yearDifference = hasLifeEvents ? baseTimelineData.length - timelineData.length : 0;
+  const cleared = finalRow?.endBalance <= 0.01;
+  const baselineCleared = baseTimelineData.at(-1)?.endBalance <= 0.01;
   const baselineRepaid = baseTimelineData.reduce((sum, row) => sum + repaymentFor(row), 0);
   const scenarioRepaid = timelineData.reduce((sum, row) => sum + repaymentFor(row), 0);
   const repaymentDifference = baselineRepaid - scenarioRepaid;
@@ -381,45 +400,25 @@ export default function Timeline({
 
   return (
     <section
-      className="timeline-console mb-colour-card overflow-hidden"
+      id="repayment-timeline"
+      className="timeline-console precision-housing precision-housing--pink"
       style={{ '--card-accent': 'var(--mb-pink)' }}
       aria-labelledby="timeline-title"
     >
-      <header className="timeline-console__header">
-        <div className="timeline-console__heading">
-          <div>
-            <h2 id="timeline-title">Repayment timeline</h2>
-          </div>
-        </div>
-        <div className="timeline-console__end-state">
-          <span>Debt-free target</span>
-          <strong>{finalRow.year}</strong>
-        </div>
-      </header>
+      <PrecisionHeading title="Repayment timeline" id="timeline-title" icon={ChartLine}
+        detail="Touch or hover the chart to inspect any financial year."
+        extra={<div className="precision-payoff-fy"><span>{cleared ? 'Payoff FY' : 'Last modelled FY'}</span><strong>{formatFinancialYear(finalRow.year)}</strong></div>} />
 
-      <div className="timeline-console__body">
-        <div className="timeline-console__status">
-          <span><i /> Projection online</span>
-          <span>Touch or hover the chart to inspect any year</span>
-        </div>
-
-        <dl className="timeline-console__hud" aria-label={`Projection details for ${activeRow.year}`}>
-          {[
-            ['Selected year', activeRow.year, 'sky'],
-            ['Age', activeRow.age ?? '—', 'yellow'],
-            ['Repaid this year', formatCurrency(activeRepayment), 'pink'],
-            ['Balance remaining', formatCurrency(activeRow.endBalance), 'mint'],
-          ].map(([label, value, tone]) => (
-            <div key={label} className={`timeline-console__hud-cell timeline-console__hud-cell--${tone}`}>
-              <dt>{label}</dt>
-              <dd>{value}</dd>
-            </div>
-          ))}
+      <div className="timeline-console__body precision-insert precision-chart-insert">
+        <dl className="timeline-console__hud precision-chart-readout" aria-label={`Projection details for ${formatFinancialYear(activeRow.year)}`}>
+          <div><dt>Selected financial year</dt><dd>{formatFinancialYear(activeRow.year)}</dd>{activeRow.age ? <small>Age {activeRow.age}</small> : null}</div>
+          <div><dt>Repaid for this FY</dt><dd>{formatCurrency(activeRepayment)}</dd></div>
+          <div><dt>Balance remaining</dt><dd>{formatCurrency(activeRow.endBalance)}</dd></div>
         </dl>
 
         {activeEvents.length ? (
           <div className="timeline-console__active-strip">
-            <span>Events in {activeRow.year}</span>
+            <span>Events in {formatFinancialYear(activeRow.year)}</span>
             <ul aria-label="Events in the selected year">
               {activeEvents.map((event) => (
                 <li key={event.id} style={{ '--event-colour': event.colour }}>
@@ -431,7 +430,13 @@ export default function Timeline({
           </div>
         ) : null}
 
-        <div className="timeline-console__chart">
+        <div className="timeline-console__chart" onKeyDown={(event) => {
+          const step = event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0;
+          if (!step) return;
+          const index = data.findIndex((row) => row.year === activeRow.year);
+          const next = data[Math.min(data.length - 1, Math.max(0, index + step))];
+          if (next) handleActiveRow(next);
+        }}>
           <TimelineChart
             activeYear={activeRow.year}
             breakBands={breaks}
@@ -461,13 +466,15 @@ export default function Timeline({
 
           {hasLifeEvents && (yearDifference !== 0 || repaymentDifference !== 0) ? (
             <strong className="timeline-console__comparison">
-              {yearDifference > 0
+              {!(cleared && baselineCleared)
+                ? `Balance at end: ${formatCurrency(finalRow.endBalance)} vs ${formatCurrency(baseTimelineData.at(-1)?.endBalance ?? 0)} original`
+                : yearDifference > 0
                 ? `${yearDifference} years sooner`
                 : yearDifference < 0
                   ? `${Math.abs(yearDifference)} years later`
                   : 'Same payoff year'}
               <span>·</span>
-              {repaymentDifference >= 0
+              {!(cleared && baselineCleared) ? 'Over the modelled years' : repaymentDifference >= 0
                 ? `${formatCurrency(repaymentDifference)} less repaid`
                 : `${formatCurrency(Math.abs(repaymentDifference))} more repaid`}
             </strong>

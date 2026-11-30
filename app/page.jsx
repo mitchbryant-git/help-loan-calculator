@@ -1,7 +1,7 @@
 "use client";
 
 import { ATN_LOGO } from '../lib/brand';
-import { useState, useEffect, useMemo, useRef } from 'react';
+import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import Link from 'next/link';
 import {
   RotateCcw,
@@ -21,6 +21,7 @@ import GuideNavigation from '../components/help/GuideNavigation';
 import HelpFaq from '../components/help/HelpFaq';
 import ShareResult from '../components/help/ShareResult';
 import ShareResultsCard from '../components/help/ShareResultsCard';
+import './hecs-precision.css';
 import HowToUseModal from '../components/help/HowToUseModal';
 import HelpHero from '../components/help/HelpHero';
 import Image from 'next/image';
@@ -62,6 +63,8 @@ export default function App() {
   const [showShareModal, setShowShareModal] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
   const menuRef = useRef(null);
+  const closeHelp = useCallback(() => setShowHelpModal(false), []);
+  const closeShare = useCallback(() => setShowShareModal(false), []);
 
   useEffect(() => {
     if (!showMenu) return;
@@ -227,8 +230,7 @@ export default function App() {
   const finalAge = timelineData.length > 0 ? timelineData[timelineData.length - 1].age : inputs.startingAge;
 
   return (
-    <div className="hecs-calculator-page min-h-screen bg-[var(--mb-cream)] pb-20 font-instrument text-[var(--mb-ink)] selection:bg-[var(--mb-mint)] selection:text-[var(--mb-ink)] relative overflow-x-hidden">
-      <div className="fixed inset-0 pointer-events-none z-0 opacity-40" style={{ backgroundImage: 'radial-gradient(rgba(16,24,32,0.09) 0.7px, transparent 0.7px)', backgroundSize: '18px 18px' }} />
+    <div className="hecs-calculator-page hecs-precision min-h-screen bg-[var(--mb-cream)] pb-20 font-instrument text-[var(--mb-ink)] selection:bg-[var(--mb-mint)] selection:text-[var(--mb-ink)] relative overflow-x-hidden">
 
       {/* --- HEADER --- */}
       <header className="site-header" aria-label="HECS Debt Calculator" data-nosnippet>
@@ -241,19 +243,19 @@ export default function App() {
           <div className="hecs-header-actions">
             <button
               onClick={() => setShowShareModal(true)}
-              className="btn-soft flex items-center gap-2 text-[var(--mb-ink)]"
+              className="precision-key precision-masthead-key"
               aria-label="Share results"
             >
-              <ShareIcon size={18} color="var(--mb-sky)" />
+              <span className="precision-key-icon"><ShareIcon size={17} color="var(--mb-sky)" /></span>
               <span className="hidden md:inline text-xs font-bold uppercase tracking-wider font-montserrat">Share</span>
             </button>
 
             <button
               onClick={handleReset}
-              className="btn-soft flex items-center gap-2 text-[var(--mb-ink)]"
+              className="precision-key precision-masthead-key"
               aria-label="Reset calculator"
             >
-              <RotateCcw size={18} />
+              <span className="precision-key-icon"><RotateCcw size={17} aria-hidden="true" /></span>
               <span className="hidden md:inline text-xs font-bold uppercase tracking-wider font-montserrat">Reset</span>
             </button>
 
@@ -261,12 +263,12 @@ export default function App() {
             <div className="relative" ref={menuRef}>
               <button
                 onClick={() => setShowMenu(v => !v)}
-                className="btn-soft flex items-center justify-center text-[var(--mb-ink)]"
+                className="precision-key precision-masthead-key"
                 aria-label="Menu"
                 aria-expanded={showMenu}
                 aria-controls="hecs-site-menu"
               >
-                <span style={{ display: 'flex', flexDirection: 'column', gap: 4, width: 16, alignItems: 'center' }}>
+                <span className="precision-key-icon" aria-hidden="true"><span style={{ display: 'flex', flexDirection: 'column', gap: 4, width: 16, alignItems: 'center' }}>
                   <span style={{
                     display: 'block', width: 16, height: 1.5, borderRadius: 2,
                     background: 'currentColor',
@@ -287,7 +289,7 @@ export default function App() {
                     transition: 'transform 0.22s ease, opacity 0.22s ease',
                     transform: showMenu ? 'translateY(-5.5px) rotate(-45deg)' : 'none',
                   }} />
-                </span>
+                </span></span>
               </button>
 
               {showMenu && (
@@ -301,7 +303,7 @@ export default function App() {
                   boxShadow: '7px 7px 0 var(--mb-mint)',
                   zIndex: 200,
                   animation: 'menuFadeIn 0.25s ease forwards',
-                }} id="hecs-site-menu" role="navigation" aria-label="Site menu">
+                }} className="precision-menu" id="hecs-site-menu" role="navigation" aria-label="Site menu">
                   <style>{`@keyframes menuFadeIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }`}</style>
 
                   {/* GUIDES section */}
@@ -325,7 +327,7 @@ export default function App() {
                       onMouseEnter={e => e.currentTarget.style.background = 'var(--mb-cream)'}
                       onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
                     >
-                      <span style={{ width: 28, height: 28, borderRadius: 8, border: '1.5px solid var(--mb-ink)', background: color, color: text, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-archivo-black), sans-serif', fontSize: 9, flexShrink: 0 }}>{code}</span>
+                      <span aria-hidden="true" style={{ width: 28, height: 28, borderRadius: 8, border: '1.5px solid var(--mb-ink)', background: color, color: text, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-archivo-black), sans-serif', fontSize: 9, flexShrink: 0 }}>{code}</span>
                       <span style={{ fontFamily: 'var(--font-instrument-sans), sans-serif', fontSize: 13, fontWeight: 700, color: 'var(--mb-ink)', lineHeight: 1.3 }}>{label}</span>
                     </Link>
                   ))}
@@ -343,7 +345,7 @@ export default function App() {
                     onMouseEnter={e => e.currentTarget.style.background = 'var(--mb-cream)'}
                     onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
                   >
-                    <span style={{ width: 28, height: 28, borderRadius: 8, border: '1.5px solid var(--mb-ink)', background: 'var(--mb-yellow)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-archivo-black), sans-serif', fontSize: 11, flexShrink: 0 }}>?</span>
+                    <span aria-hidden="true" style={{ width: 28, height: 28, borderRadius: 8, border: '1.5px solid var(--mb-ink)', background: 'var(--mb-yellow)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-archivo-black), sans-serif', fontSize: 11, flexShrink: 0 }}>?</span>
                     <span style={{ fontFamily: 'var(--font-instrument-sans), sans-serif', fontSize: 13, fontWeight: 600, color: 'var(--mb-ink)' }}>How to use this calculator</span>
                   </button>
                   <Link
@@ -353,7 +355,7 @@ export default function App() {
                     onMouseEnter={e => e.currentTarget.style.background = 'var(--mb-cream)'}
                     onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
                   >
-                    <span style={{ width: 28, height: 28, borderRadius: 8, border: '1.5px solid var(--mb-ink)', background: 'var(--mb-pink)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-archivo-black), sans-serif', fontSize: 10, flexShrink: 0 }}>P</span>
+                    <span aria-hidden="true" style={{ width: 28, height: 28, borderRadius: 8, border: '1.5px solid var(--mb-ink)', background: 'var(--mb-pink)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-archivo-black), sans-serif', fontSize: 10, flexShrink: 0 }}>P</span>
                     <span style={{ fontFamily: 'var(--font-instrument-sans), sans-serif', fontSize: 13, fontWeight: 600, color: 'var(--mb-ink)' }}>Privacy policy</span>
                   </Link>
                   <a
@@ -365,7 +367,7 @@ export default function App() {
                     onMouseEnter={e => e.currentTarget.style.background = 'var(--mb-cream)'}
                     onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
                   >
-                    <span style={{ width: 28, height: 28, borderRadius: 8, border: '1.5px solid var(--mb-ink)', background: 'var(--mb-sky)', color: 'var(--mb-paper)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-archivo-black), sans-serif', fontSize: 8, flexShrink: 0 }}>ATN</span>
+                    <span aria-hidden="true" style={{ width: 28, height: 28, borderRadius: 8, border: '1.5px solid var(--mb-ink)', background: 'var(--mb-sky)', color: 'var(--mb-paper)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-archivo-black), sans-serif', fontSize: 8, flexShrink: 0 }}>ATN</span>
                     <span style={{ fontFamily: 'var(--font-instrument-sans), sans-serif', fontSize: 13, fontWeight: 600, color: 'var(--mb-ink)' }}>All That&apos;s Next</span>
                   </a>
                 </div>
@@ -377,19 +379,14 @@ export default function App() {
 
       <main className="relative z-10 app-fade-in">
         <HelpHero onOpenHelp={() => setShowHelpModal(true)} />
-        <div className="mx-auto grid max-w-[1480px] grid-cols-1 gap-8 px-4 pb-8 pt-8">
+        <div className="precision-page-inner">
 
-        {/* RESPONSIVE PLANNING WORKSPACE
-            Mobile: planner → result → timeline → scenarios → share.
-            Desktop: planner left, payoff workspace centre, tools right. */}
-        <div id="calculator" className="col-span-full grid scroll-mt-28 grid-cols-1 gap-6 lg:grid-cols-[minmax(260px,0.8fr)_minmax(0,1.55fr)_minmax(270px,0.85fr)] lg:items-start">
-          <aside className="lg:col-start-1 lg:row-start-1 lg:row-span-2" data-nosnippet>
-            <div className="lg:sticky lg:top-28">
-              <PlannerSetup inputs={inputs} onInputChange={handleInputChange} nudge={nudge} />
-            </div>
+        <div id="calculator" className="precision-workspace">
+          <aside className="precision-planner-slot" data-nosnippet>
+            <PlannerSetup inputs={inputs} onInputChange={handleInputChange} nudge={nudge} />
           </aside>
 
-          <div className="lg:col-start-2 lg:row-start-1">
+          <div className="precision-result-slot">
             <PrimaryResult
               isDebtFree={isDebtFree}
               finalYear={finalYear}
@@ -397,10 +394,11 @@ export default function App() {
               finalAge={finalAge}
               totalPaid={totalPaid}
               totalIndexation={totalIndexation}
+              startingDebt={inputs.startingDebt}
             />
           </div>
 
-          <div className="lg:col-start-2 lg:row-start-2">
+          <div className="precision-timeline-slot">
             <Timeline
               timelineData={timelineData}
               baseTimelineData={baseTimelineData}
@@ -412,7 +410,7 @@ export default function App() {
             />
           </div>
 
-          <aside className="space-y-6 lg:col-start-3 lg:row-start-1 lg:row-span-2" data-nosnippet>
+          <aside className="precision-events-slot" data-nosnippet>
             <ScenarioBuilder
               voluntary={{
                 items: voluntary,
@@ -464,7 +462,7 @@ export default function App() {
           </aside>
         </div>
 
-        <div className="col-span-full space-y-8">
+        <div className="precision-support">
           <YearTable timelineData={timelineData} />
 
           <GuideNavigation />
@@ -560,7 +558,7 @@ export default function App() {
 
       <ShareResult
         open={showShareModal}
-        onClose={() => setShowShareModal(false)}
+        onClose={closeShare}
         inputs={inputs}
         promotions={promotions}
         voluntary={voluntary}
@@ -574,7 +572,7 @@ export default function App() {
         finalAge={finalAge}
       />
 
-      <HowToUseModal open={showHelpModal} onClose={() => setShowHelpModal(false)} />
+      <HowToUseModal open={showHelpModal} onClose={closeHelp} />
     </div>
   );
 }

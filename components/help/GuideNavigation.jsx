@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { ArrowUpRight, BookOpen } from 'lucide-react';
+import { PrecisionStripes } from './PrecisionHousing';
+import { ArrowRight, BookOpen, Database, Percent, TrendingUp, House, GraduationCap, Landmark } from 'lucide-react';
 
 const guides = [
   { href: '/hecs-repayment-thresholds-2026-27', title: 'HECS repayment thresholds', detail: 'The 2026–27 marginal rates explained' },
@@ -11,34 +12,39 @@ const guides = [
   { href: '/help-borrowing-limit', title: 'The HELP borrowing limit', detail: 'The 2026 cap and what counts towards it' },
 ];
 
-const guideAccents = ['var(--mb-sky)', 'var(--mb-mint)', 'var(--mb-yellow)', 'var(--mb-pink)'];
+const guideAccents = ['var(--precision-blue)', 'var(--precision-mint)', 'var(--precision-mint)', 'var(--precision-pink)', 'var(--precision-pink)', 'var(--precision-yellow)', 'var(--precision-blue)'];
+const guideIcons = [Database, Percent, TrendingUp, House, GraduationCap, BookOpen, Landmark];
 
 export default function GuideNavigation() {
   return (
     <section id="guides" className="scroll-mt-28" aria-labelledby="guides-title">
-      <div className="mb-5 flex items-end justify-between gap-4">
+      <div className="precision-guide-editorial">
         <div>
-          <p className="font-impact text-[9px] uppercase tracking-[0.12em] text-[var(--mb-pink)]">Go deeper</p>
+          <p className="precision-guide-kicker">Go deeper</p>
           <h2 id="guides-title" className="mt-1 font-anybody text-2xl font-extrabold tracking-[-0.03em] text-[var(--mb-ink)]">Understand what is behind the numbers</h2>
         </div>
-        <BookOpen size={22} className="hidden shrink-0 text-[var(--mb-pink)] sm:block" aria-hidden="true" />
+        <p>Useful reading before your next decision.</p>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {guides.map((guide, index) => (
+      <div className="precision-guide-grid">
+        {guides.map((guide, index) => {
+          const Icon = guideIcons[index];
+          return (
           <Link
             key={guide.href}
             href={guide.href}
-            className={`mb-colour-card group flex min-h-32 flex-col justify-between rounded-3xl border border-black/15 p-5 transition hover:-translate-y-0.5 hover:border-[var(--mb-ink)]/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--mb-sky)] ${index === guides.length - 1 ? 'sm:col-span-2 lg:col-span-1' : ''}`}
+            className="precision-guide-key"
             style={{ '--card-accent': guideAccents[index % guideAccents.length] }}
           >
-            <span className="flex items-start justify-between gap-4">
-              <span className="font-impact text-[10px] uppercase leading-relaxed tracking-[0.08em] text-[var(--mb-ink)]">{guide.title}</span>
-              <ArrowUpRight size={16} className="shrink-0 text-[var(--mb-mint-deep)] transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
+            <span className="precision-guide-cap">
+              <span className="precision-guide-icon"><Icon size={18} aria-hidden="true" /></span>
+              <PrecisionStripes />
+              <span className="precision-guide-arrow"><ArrowRight size={16} aria-hidden="true" /></span>
             </span>
-            <span className="mt-5 font-instrument text-xs leading-relaxed text-[var(--mb-muted)]">{guide.detail}</span>
+            <span className="precision-guide-copy"><strong>{guide.title}</strong><span>{guide.detail}</span></span>
           </Link>
-        ))}
+          );
+        })}
       </div>
     </section>
   );

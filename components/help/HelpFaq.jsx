@@ -1,6 +1,7 @@
+import { PrecisionHeading } from './PrecisionHousing';
 import { Children, isValidElement } from 'react';
 import Link from 'next/link';
-import { ChevronDown, CircleHelp } from 'lucide-react';
+import { Minus, Plus, CircleHelp } from 'lucide-react';
 
 import {
   FINANCIAL_YEAR,
@@ -88,7 +89,7 @@ function visibleText(node) {
 
 export default function HelpFaq() {
   return (
-    <section className="mb-colour-card rounded-[28px] border border-black/15 p-5 sm:p-6 lg:p-8" style={{ '--card-accent': 'var(--mb-yellow)' }} aria-labelledby="faq-title">
+    <section className="precision-housing precision-housing--yellow precision-faq" style={{ '--card-accent': 'var(--mb-yellow)' }} aria-labelledby="faq-title">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
         '@context': 'https://schema.org',
         '@graph': [{
@@ -104,25 +105,20 @@ export default function HelpFaq() {
             acceptedAnswer: { '@type': 'Answer', text: visibleText(item.a) } })),
         }],
       }).replace(/</g, '\u003c') }} />
-      <div className="mb-6 flex items-start gap-3">
-        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[var(--mb-yellow)]/25 text-[var(--mb-ink)]">
-          <CircleHelp size={20} aria-hidden="true" />
-        </span>
-        <div>
-          <p className="font-impact text-[9px] uppercase tracking-[0.12em] text-[var(--mb-muted)]">Common questions</p>
-          <h2 id="faq-title" className="mt-1 font-anybody text-2xl font-extrabold tracking-[-0.03em] text-[var(--mb-ink)]">HELP debt, without the jargon</h2>
-        </div>
-      </div>
-
-      <div className="divide-y divide-black/10 border-y border-black/10">
-        {faqs.map((item) => (
+      <PrecisionHeading title="HELP debt, without the jargon" id="faq-title" icon={CircleHelp} detail="Common questions" />
+      <div className="precision-insert precision-faq-grid">
+        {[faqs.slice(0, 5), faqs.slice(5)].map((column, index) => (
+          <div key={index}>
+          {column.map((item) => (
           <details key={item.q} className="group">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 font-instrument text-sm font-bold text-[var(--mb-ink)] marker:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--mb-sky)] sm:text-base">
+            <summary className="precision-faq-question">
               <span>{item.q}</span>
-              <ChevronDown size={18} className="shrink-0 text-[var(--mb-muted)] transition group-open:rotate-180" aria-hidden="true" />
+              <span className="precision-faq-toggle" aria-hidden="true"><Plus size={15} /><Minus size={15} /></span>
             </summary>
             <div className="max-w-3xl pb-5 pr-7 font-instrument text-sm leading-7 text-[var(--mb-muted)]">{item.a}</div>
           </details>
+          ))}
+          </div>
         ))}
       </div>
     </section>

@@ -2,7 +2,7 @@ import { ArrowUpRight, Share2 } from 'lucide-react';
 
 export default function ShareResultsCard({ onOpen }) {
   return (
-    <button type="button" onClick={onOpen} className="share-launch">
+    <button type="button" onClick={onOpen} className="share-launch precision-share-shortcut">
       <span className="share-launch__icon" aria-hidden="true">
         <Share2 size={18} strokeWidth={2.3} />
       </span>

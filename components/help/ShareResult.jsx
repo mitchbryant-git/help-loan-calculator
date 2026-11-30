@@ -1,4 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { usePrecisionDialog } from './usePrecisionDialog';
+import { PrecisionStripes } from './PrecisionHousing';
+import { formatFinancialYear } from './financialYear';
+import { useCallback, useRef, useState } from 'react';
 import { Check, Copy, Download, Share2, X } from 'lucide-react';
 
 import { FINANCIAL_YEAR, formatCurrency } from '../../lib/hecsRates';
@@ -16,22 +19,22 @@ function scenarioLabels(events) {
     ...events.promotions.map((event, index) => ({
       id: `promotion-${event.year}-${index}`,
       kind: 'promotion',
-      label: `Income +${event.percent}% in ${event.year}`,
+      label: `Income +${event.percent}% in ${formatFinancialYear(event.year)}`,
     })),
     ...events.voluntary.map((event, index) => ({
       id: `voluntary-${event.year}-${index}`,
       kind: 'voluntary',
-      label: `${formatCurrency(event.amount)} extra in ${event.year}`,
+      label: `${formatCurrency(event.amount)} extra in ${formatFinancialYear(event.year)}`,
     })),
     ...events.breaks.map((event, index) => ({
       id: `break-${event.startYear}-${index}`,
       kind: 'break',
-      label: `${event.duration}-year break from ${event.startYear}`,
+      label: `${event.duration}-year break from ${formatFinancialYear(event.startYear)}`,
     })),
     ...events.reductions.map((event, index) => ({
       id: `reduction-${event.year}-${index}`,
       kind: 'reduction',
-      label: `Income −${event.percent}% in ${event.year}`,
+      label: `Income −${event.percent}% in ${formatFinancialYear(event.year)}`,
     })),
   ];
 }
@@ -70,6 +73,7 @@ export default function ShareResult({
   const [isSaving, setIsSaving] = useState(false);
   const cardRef = useRef(null);
   const closeButtonRef = useRef(null);
+  const dialogRef = useRef(null);
   const events = { promotions, voluntary, breaks, reductions };
   const scenarios = scenarioLabels(events);
   const handleClose = useCallback(() => {
@@ -77,32 +81,20 @@ export default function ShareResult({
     onClose();
   }, [onClose]);
 
-  useEffect(() => {
-    if (!open) return undefined;
-    closeButtonRef.current?.focus();
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    const handleKeyDown = (event) => {
-      if (event.key === 'Escape') handleClose();
-    };
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [handleClose, open]);
+  usePrecisionDialog(open, handleClose, dialogRef, closeButtonRef);
 
   if (!open) return null;
 
   const url = buildShareUrl(inputs, events);
-  const payoffLength = isDebtFree ? `${timelineData.length} years` : '50+ years';
+  const noDebt = Number(inputs.startingDebt) === 0;
+  const payoffLength = noDebt ? 'No debt' : isDebtFree ? `${timelineData.length} years` : '50+ years';
 
   const handleShare = async () => {
     try {
       if (navigator.share) {
         await navigator.share({
           title: 'My HECS debt estimate',
-          text: isDebtFree ? `My estimated HECS debt payoff year is ${finalYear}.` : 'See my HECS debt projection.',
+          text: isDebtFree ? `My estimated HECS debt payoff financial year is ${formatFinancialYear(finalYear)}.` : 'See my HECS debt projection.',
           url,
         });
         setStatus('Shared');
@@ -135,6 +127,7 @@ export default function ShareResult({
         scale: 2,
         useCORS: true,
         logging: false,
+        onclone: (_, card) => card.classList.add('precision-export-render'),
       });
       const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
       if (!blob) throw new Error('Image export failed');
@@ -161,12 +154,11 @@ export default function ShareResult({
         if (event.target === event.currentTarget) handleClose();
       }}
     >
-      <div className="share-centre" role="dialog" aria-modal="true" aria-labelledby="share-result-title">
-        <header className="share-centre__header">
+      <div className="share-centre precision-dialog precision-housing precision-housing--mint" ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="share-result-title">
+        <header className="share-centre__header precision-dialog-header">
           <div className="share-centre__heading">
-            <span className="share-centre__number" aria-hidden="true">EX</span>
+            <span className="precision-section-icon" aria-hidden="true"><Share2 size={20} /></span>
             <div>
-              <p>ATN-01 export module</p>
               <h2 id="share-result-title">Share your HECS debt estimate</h2>
             </div>
           </div>
@@ -174,11 +166,12 @@ export default function ShareResult({
             ref={closeButtonRef}
             type="button"
             onClick={handleClose}
-            className="share-centre__close"
+            className="share-centre__close precision-dialog-close"
             aria-label="Close share centre"
           >
             <X size={20} aria-hidden="true" />
           </button>
+          <PrecisionStripes />
         </header>
 
         <div className="share-centre__body">
@@ -198,13 +191,13 @@ export default function ShareResult({
                 <strong>{payoffLength}</strong>
                 <span>
                   {isDebtFree
-                    ? `Debt-free in ${finalYear}, around age ${finalAge}.`
-                    : 'Balance remains after the 50-year projection.'}
+                    ? `Estimated payoff in FY ${formatFinancialYear(finalYear)}, around age ${finalAge}.`
+                    : noDebt ? 'There is no balance to project.' : 'Balance remains after the 50-year projection.'}
                 </span>
               </div>
               <div className="share-pass__year">
-                <span>Target year</span>
-                <strong>{isDebtFree ? finalYear : '50+'}</strong>
+                <span>{isDebtFree ? "Payoff FY" : "Projection"}</span>
+                <strong>{isDebtFree ? formatFinancialYear(finalYear) : noDebt ? 'Not needed' : '50 years'}</strong>
               </div>
             </div>
 

@@ -1,4 +1,6 @@
-import { ChevronDown, Info, SlidersHorizontal } from 'lucide-react';
+import { PrecisionHeading } from './PrecisionHousing';
+import { financialYearSuffix } from './financialYear';
+import { ChartNoAxesColumnIncreasing, ChevronDown, Layers, SlidersHorizontal } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 
 import { CURRENT_INDEXATION_TOOLTIP } from '../../lib/hecsRates';
@@ -42,10 +44,10 @@ function InfoHint({ text, label }) {
         aria-controls={hintId}
         onClick={() => setIsOpen((open) => !open)}
       >
-        <Info size={10} strokeWidth={2.5} />
+        <span aria-hidden="true">?</span>
       </button>
       {isOpen ? (
-        <div id={hintId} className="planner-info-panel" role="note">
+        <div id={hintId} className="planner-info-panel precision-hint" role="note">
           {text}
         </div>
       ) : null}
@@ -53,7 +55,7 @@ function InfoHint({ text, label }) {
   );
 }
 
-function NumberField({ label, value, onChange, suffix, help, nudge }) {
+function NumberField({ label, value, onChange, suffix, fiscal, help, nudge }) {
   const id = useId();
 
   return (
@@ -64,7 +66,8 @@ function NumberField({ label, value, onChange, suffix, help, nudge }) {
         </label>
         {help ? <InfoHint text={help} label={label} /> : null}
       </div>
-      <div className="relative">
+      <div className="precision-field-well" data-money={suffix === "$" && value !== "" ? "true" : undefined}>
+        {suffix ? <span aria-hidden="true">{suffix}</span> : null}
         <input
           id={id}
           type="number"
@@ -73,13 +76,10 @@ function NumberField({ label, value, onChange, suffix, help, nudge }) {
             const nextValue = event.target.value;
             onChange(nextValue === '' ? '' : Number(nextValue));
           }}
-          className="w-full rounded-xl border-2 border-black/80 bg-white px-4 py-3.5 pr-14 font-mono text-lg font-bold text-[var(--mb-ink)] outline-none transition focus:border-[var(--mb-sky)] focus:ring-4 focus:ring-[var(--mb-sky)]/18"
+          className="precision-number"
         />
-        {suffix ? (
-          <span className="pointer-events-none absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-[10px] border-l-2 border-black/80 bg-[var(--mb-mint)] font-impact text-sm text-[var(--mb-ink)]">
-            {suffix}
-          </span>
-        ) : null}
+        {suffix === "$" && value !== "" ? <span className="precision-formatted-money" aria-hidden="true">{Number(value).toLocaleString('en-AU')}</span> : null}
+        {fiscal && financialYearSuffix(value) ? <span className="precision-fy-suffix" aria-hidden="true">{financialYearSuffix(value)}</span> : null}
       </div>
       {nudge ? (
         <p className={`mt-2 rounded-xl border p-3 font-instrument text-xs leading-relaxed ${nudge.type === 'info' ? 'border-[var(--mb-sky)]/25 bg-[var(--mb-sky)]/8 text-[var(--mb-ink)]' : 'border-[var(--mb-pink)]/25 bg-[var(--mb-pink)]/8 text-[var(--mb-ink)]'}`}>
@@ -90,7 +90,7 @@ function NumberField({ label, value, onChange, suffix, help, nudge }) {
   );
 }
 
-function AssumptionSlider({ label, value, onChange, help, colour }) {
+function AssumptionSlider({ label, value, onChange, help, colour, icon: Icon }) {
   const id = useId();
   const [localValue, setLocalValue] = useState(value);
   const debounceTimer = useRef(null);
@@ -109,13 +109,15 @@ function AssumptionSlider({ label, value, onChange, help, colour }) {
 
   return (
     <div>
-      <div className="planner-assumption-heading mb-3">
+      <div className="precision-assumption">
+      <span className="precision-small-icon"><Icon size={15} aria-hidden="true" /></span>
+      <div className="planner-assumption-heading">
         <label htmlFor={id} className="font-instrument text-[11px] font-bold uppercase tracking-[0.1em] text-[var(--mb-muted)]">
           {label}
         </label>
         <InfoHint text={help} label={label} />
-        <output htmlFor={id} className="rounded-lg border-2 border-black bg-[var(--mb-mint)] px-2 py-1 font-mono text-base font-bold text-[var(--mb-ink)]">{localValue}%</output>
       </div>
+      <div className="precision-slider-track">
       <input
         id={id}
         type="range"
@@ -125,8 +127,12 @@ function AssumptionSlider({ label, value, onChange, help, colour }) {
         value={localValue}
         onChange={(event) => updateValue(Number(event.target.value))}
         className="h-2 w-full cursor-pointer appearance-none rounded-full bg-black/10 accent-[var(--slider-colour)]"
-        style={{ '--slider-colour': colour }}
+        style={{ '--slider-colour': colour, '--slider-progress': String(localValue * 10) + '%' }}
       />
+      <span className="precision-slider-scale" aria-hidden="true"><span>0%</span><span>10%</span></span>
+      </div>
+      <output htmlFor={id}>{localValue}%</output>
+      </div>
     </div>
   );
 }
@@ -134,23 +140,13 @@ function AssumptionSlider({ label, value, onChange, help, colour }) {
 export default function PlannerSetup({ inputs, onInputChange, nudge }) {
   return (
     <section
-      className="planner-setup mb-colour-card rounded-[28px] border border-black/15 p-5 sm:p-6 lg:pb-5"
+      className="planner-setup precision-housing precision-housing--blue"
       style={{ '--card-accent': 'var(--mb-sky)' }}
       aria-labelledby="planner-setup-title"
     >
-      <div className="planner-setup__header -mx-5 -mt-5 mb-6 flex items-start justify-between gap-4 rounded-t-[14px] border-b-2 border-black bg-[var(--mb-sky)] px-5 py-4 sm:-mx-6 sm:-mt-6 sm:px-6 lg:mb-5">
-        <div>
-          <p className="font-impact text-[10px] uppercase tracking-[0.14em] text-[var(--mb-paper)]">Start here</p>
-          <h2 id="planner-setup-title" className="mt-1 font-anybody text-2xl font-extrabold tracking-[-0.035em] text-[var(--mb-paper)]">
-            Plan your HECS debt
-          </h2>
-        </div>
-        <div className="rounded-xl border-2 border-black bg-[var(--mb-paper)] p-2.5 text-[var(--mb-ink)]">
-          <SlidersHorizontal size={20} />
-        </div>
-      </div>
-
-      <div className="planner-setup__fields grid gap-5 lg:gap-4">
+      <PrecisionHeading title="Your starting point" id="planner-setup-title" icon={SlidersHorizontal} detail="Set the numbers that apply to you." />
+      <div className="precision-insert precision-planner-insert">
+      <div className="planner-setup__fields precision-pair">
         <NumberField
           label="HECS debt balance"
           value={inputs.startingDebt}
@@ -169,7 +165,7 @@ export default function PlannerSetup({ inputs, onInputChange, nudge }) {
         />
       </div>
 
-      <details className="planner-setup__assumptions group mt-6 border-t border-black/15 pt-5 lg:mt-5 lg:pt-4" open>
+      <details className="planner-setup__assumptions group" open>
         <summary className="flex cursor-pointer list-none items-center justify-between gap-4 marker:hidden">
           <div>
             <p className="font-impact text-[10px] uppercase tracking-[0.12em] text-[var(--mb-muted)]">Planning assumptions</p>
@@ -178,12 +174,13 @@ export default function PlannerSetup({ inputs, onInputChange, nudge }) {
           <ChevronDown size={20} className="text-[var(--mb-ink)] transition-transform group-open:rotate-180" />
         </summary>
 
-        <div className="planner-setup__assumption-grid mt-6 grid gap-6 lg:mt-5 lg:gap-5">
+        <div className="planner-setup__assumption-grid precision-assumption-grid">
           <AssumptionSlider
             label="Annual income growth"
             value={inputs.wageGrowth}
             onChange={(value) => onInputChange('wageGrowth', value)}
-            colour="var(--mb-mint-deep)"
+            colour="var(--mb-sky)"
+            icon={ChartNoAxesColumnIncreasing}
             help="Average yearly increase across the life of the loan. Use promotions below for larger one-off jumps."
           />
           <AssumptionSlider
@@ -191,17 +188,19 @@ export default function PlannerSetup({ inputs, onInputChange, nudge }) {
             value={inputs.indexationRate}
             onChange={(value) => onInputChange('indexationRate', value)}
             colour="var(--mb-sky)"
+            icon={Layers}
             help={CURRENT_INDEXATION_TOOLTIP}
           />
           <div className="grid grid-cols-2 gap-4">
             <NumberField
-              label="First year"
+              label="First financial year"
+              fiscal
               value={inputs.firstYear}
               onChange={(value) => onInputChange('firstYear', value)}
-              help="The first year represented in your plan after finishing study."
+              help="The first financial year represented in your plan after finishing study."
             />
             <NumberField
-              label="Age that year"
+              label="Age in that FY"
               value={inputs.startingAge}
               onChange={(value) => onInputChange('startingAge', value)}
               help="Your age in the first working year so the result can estimate your payoff age."
@@ -209,6 +208,7 @@ export default function PlannerSetup({ inputs, onInputChange, nudge }) {
           </div>
         </div>
       </details>
+      </div>
     </section>
   );
 }

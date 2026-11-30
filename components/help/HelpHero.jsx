@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowDown } from 'lucide-react';
 import HeroConsole from './HeroConsole';
 import './hero-depth.css';
 
@@ -17,15 +18,14 @@ export default function HelpHero({ onOpenHelp }) {
             <span className="help-hero__title-accent">When does<br />your debt?</span>
           </h1>
           <p className="help-hero__lede">
-            See when your HECS debt could be gone, what you may repay, and how
-            income growth, career breaks and extra repayments can change the path.
+            See when your HECS debt could be gone and what changes when life changes.
           </p>
           <div className="help-hero__actions">
             <a className="help-hero__primary-action" href="#calculator">
-              Start planning <span aria-hidden="true">↓</span>
+              Start planning <span className="precision-key-icon" aria-hidden="true"><ArrowDown size={17} /></span>
             </a>
             <button className="help-hero__secondary-action" type="button" onClick={onOpenHelp}>
-              How it works <span aria-hidden="true">?</span>
+              How it works <span className="precision-key-icon" aria-hidden="true">?</span>
             </button>
           </div>
         </div>

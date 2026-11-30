@@ -1,4 +1,5 @@
-import { ExternalLink, FileCheck2, ShieldCheck } from 'lucide-react';
+import { PrecisionHeading } from './PrecisionHousing';
+import { ChartLine, ExternalLink, FileCheck2, Flag, ShieldCheck, SlidersHorizontal } from 'lucide-react';
 
 import {
   ATO_INDEXATION_URL,
@@ -28,29 +29,22 @@ const sources = [
 
 export default function MethodAndSources({ indexationRate, wageGrowth }) {
   return (
-    <section className="mb-colour-card overflow-hidden rounded-[28px] border border-black/15" style={{ '--card-accent': 'var(--mb-mint)' }} aria-labelledby="method-title">
-      <div className="grid gap-6 p-5 sm:p-6 lg:grid-cols-[1.05fr_0.95fr] lg:p-8">
+    <section className="precision-housing precision-housing--mint precision-method" style={{ '--card-accent': 'var(--mb-mint)' }} aria-labelledby="method-title">
+      <PrecisionHeading title="How this estimate works" id="method-title" icon={FileCheck2} detail="Transparent by design" />
+      <div className="precision-insert precision-method-insert">
+      <div className="grid gap-6 p-4 lg:grid-cols-[1.05fr_0.95fr] lg:p-5">
         <div>
-          <div className="flex items-center gap-3">
-            <span className="grid size-10 place-items-center rounded-xl bg-[var(--mb-mint)]/20 text-[var(--mb-mint-deep)]">
-              <FileCheck2 size={20} aria-hidden="true" />
-            </span>
-            <div>
-              <p className="font-impact text-[9px] uppercase tracking-[0.12em] text-[var(--mb-mint-deep)]">Transparent by design</p>
-              <h2 id="method-title" className="mt-1 font-anybody text-2xl font-extrabold tracking-[-0.03em] text-[var(--mb-ink)]">How this estimate works</h2>
-            </div>
-          </div>
-
-          <ol className="mt-6 space-y-4">
+          <h3 className="precision-method-subheading">From your numbers to your projection</h3>
+          <ol className="precision-method-steps">
             {[
-              ['Start with your inputs', 'The projection begins with your current HELP balance, repayment income, first working year and age.'],
-              ['Project each year', `Income grows by your chosen ${wageGrowth}% assumption. Extra repayments and life events are applied, then ${indexationRate}% indexation and the estimated compulsory repayment.`],
-              ['Stop when the balance reaches zero', 'The table and timeline show the resulting annual path for up to 50 years. Calculations retain cents internally; the interface rounds to whole dollars.'],
-            ].map(([title, copy], index) => (
+              [SlidersHorizontal, 'Start with your inputs', 'The projection begins with your current HELP balance, repayment income, first working financial year and age.'],
+              [ChartLine, 'Project each financial year', `Income grows by your chosen ${wageGrowth}% assumption. Extra repayments and life events are applied, then ${indexationRate}% indexation and the estimated compulsory repayment.`],
+              [Flag, 'Stop when the balance reaches zero', 'The table and timeline show the resulting annual path for up to 50 years. Calculations retain cents internally; the interface rounds to whole dollars.'],
+            ].map(([Icon, title, copy]) => (
               <li key={title} className="flex gap-3">
-                <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[var(--mb-ink)] font-mono text-xs font-bold text-white">{index + 1}</span>
+                <span className="precision-method-step-key"><Icon size={17} aria-hidden="true" /></span>
                 <div>
-                  <h3 className="font-impact text-[10px] uppercase tracking-[0.1em] text-[var(--mb-ink)]">{title}</h3>
+                  <h3 className="precision-method-step-title">{title}</h3>
                   <p className="mt-1 font-instrument text-sm leading-relaxed text-[var(--mb-muted)]">{copy}</p>
                 </div>
               </li>
@@ -66,7 +60,7 @@ export default function MethodAndSources({ indexationRate, wageGrowth }) {
           <ul className="mt-4 space-y-3 font-instrument text-sm leading-relaxed text-white/68">
             <li>The {FINANCIAL_YEAR} thresholds and marginal rates are held constant across the projection.</li>
             <li>The indexation rate is a planning assumption. The real rate changes each year.</li>
-            <li>Timing is simplified to one annual cycle. Real balances, withholding and tax assessments can differ.</li>
+            <li>Timing is simplified to one annual cycle. Real balances, withholding and tax assessments can differ. A financial year runs from 1 July to 30 June. The ATO assesses compulsory repayments after you lodge your tax return; amounts withheld from your pay do not directly reduce your loan during the year. Eligible debt is indexed on 1 June. The estimated payoff FY is the modelled income year, not a promise that the debt is cleared by 30 June.</li>
             <li>Repayment income can include more than salary, including reportable benefits, investment losses and reportable super contributions.</li>
           </ul>
           <p className="mt-5 border-t border-white/10 pt-4 font-instrument text-xs leading-relaxed text-white/48">
@@ -84,33 +78,28 @@ export default function MethodAndSources({ indexationRate, wageGrowth }) {
           <span className="font-instrument text-xs text-[var(--mb-muted)]">Checked 5 August 2026</span>
         </div>
 
-        <div className="overflow-hidden rounded-2xl border border-black/15">
-          <div className="grid grid-cols-[0.9fr_1.1fr] bg-[var(--mb-ink)] px-4 py-3 font-impact text-[9px] uppercase tracking-[0.1em] text-white/55 sm:px-5">
-            <div>Repayment income</div>
-            <div className="text-right">Repayment calculation</div>
-          </div>
-          {REPAYMENT_BANDS.map((band, index) => (
-            <div key={band.id} className={`grid grid-cols-[0.9fr_1.1fr] gap-3 px-4 py-3.5 font-instrument text-xs sm:px-5 sm:text-sm ${index % 2 ? 'bg-black/[0.025]' : 'bg-white/55'} ${index ? 'border-t border-black/10' : ''}`}>
-              <div className="font-mono font-bold text-[var(--mb-ink)]">{band.rangeLabel}</div>
-              <div className="text-right leading-relaxed text-[var(--mb-muted)]">{band.calcLabel}</div>
-            </div>
-          ))}
+        <div className="precision-band-frame">
+          <table className="precision-band-table">
+            <thead><tr><th scope="col">Repayment income</th><th scope="col">Repayment calculation</th></tr></thead>
+            <tbody>{REPAYMENT_BANDS.map((band) => (
+              <tr key={band.id}><th scope="row">{band.rangeLabel}</th><td>{band.calcLabel}</td></tr>
+            ))}</tbody>
+          </table>
         </div>
 
-        <div className="mt-6 grid gap-3 sm:grid-cols-3">
+        <div className="precision-sources-title"><h3>Official sources</h3><p>Check the latest rules directly.</p></div>
+        <div className="precision-source-grid">
           {sources.map((source) => (
             <a
               key={source.href}
               href={source.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="group rounded-2xl border border-black/15 bg-[var(--mb-cream)] p-4 transition hover:-translate-y-0.5 hover:border-[var(--mb-sky)]/45 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--mb-sky)]"
+              className="precision-source-key"
             >
-              <span className="flex items-start justify-between gap-3 font-impact text-[10px] uppercase leading-relaxed tracking-[0.08em] text-[var(--mb-ink)]">
-                {source.label}
-                <ExternalLink size={14} className="mt-0.5 shrink-0 text-[var(--mb-sky)]" aria-hidden="true" />
-              </span>
-              <span className="mt-2 block font-instrument text-xs leading-relaxed text-[var(--mb-muted)]">{source.detail}</span>
+              <span className="precision-source-label">{source.label}</span>
+              <span className="precision-guide-copy"><strong>{source.title}</strong><span>{source.detail}</span></span>
+              <ExternalLink size={14} aria-hidden="true" />
             </a>
           ))}
         </div>
@@ -118,6 +107,7 @@ export default function MethodAndSources({ indexationRate, wageGrowth }) {
         <p className="mt-6 font-instrument text-[11px] leading-relaxed text-[var(--mb-muted)]">
           To the extent permitted by law, Mitch Bryant accepts no responsibility for loss arising from reliance on this estimate. Actual compulsory repayments are determined by the ATO after your tax return is lodged.
         </p>
+      </div>
       </div>
     </section>
   );
