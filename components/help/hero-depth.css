@@ -26,10 +26,4 @@
 }
 @media(prefers-reduced-motion:reduce) { .hecs-depth-console { transform:none!important; will-change:auto; } .hecs-calculator-page .app-fade-in { animation:none!important; } }
 
-/* Responsive copy reservation keeps both product banners the same height.
-   Minimums allow enlarged text to grow instead of clipping. */
-@media(max-width:999px) { .help-hero--depth .help-hero__copy { min-height:29rem; justify-content:flex-start; } }
-@media(max-width:800px) { .help-hero--depth .help-hero__copy { min-height:27rem; justify-content:flex-start; } }
-@media(max-width:540px) { .help-hero--depth .help-hero__copy { min-height:25rem; justify-content:flex-start; } }
-@media(max-width:480px) { .help-hero--depth .help-hero__copy { min-height:29rem; justify-content:flex-start; } }
-@media(max-width:359px) { .help-hero--depth .help-hero__copy { min-height:31.25rem; justify-content:flex-start; } }
+@media(max-width:999px) { .help-hero--depth .help-hero__copy { min-height:0; justify-content:flex-start; } }

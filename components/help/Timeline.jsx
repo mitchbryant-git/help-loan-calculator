@@ -423,6 +423,13 @@ export default function Timeline({
           <div><dt>Balance remaining</dt><dd>{formatCurrency(activeRow.endBalance)}</dd></div>
         </dl>
 
+        <dl className="precision-chart-touch-details" aria-label="More about the selected year">
+          <div><dt>Repayment income</dt><dd>{formatCurrency(activeRow.taxableIncome || 0)}</dd></div>
+          {activeRow.baseBalance !== undefined ? (
+            <div><dt>Original path balance</dt><dd>{formatCurrency(activeRow.baseBalance)}</dd></div>
+          ) : null}
+        </dl>
+
         {activeEvents.length ? (
           <div className="timeline-console__active-strip">
             <span>Events in {formatFinancialYear(activeRow.year)}</span>

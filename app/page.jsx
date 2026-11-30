@@ -1,10 +1,10 @@
 "use client";
 
 import { ATN_LOGO } from '../lib/brand';
-import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import Link from 'next/link';
 import {
-  RotateCcw,
+  Menu, RotateCcw,
 } from 'lucide-react';
 import {
   DEFAULT_WAGE_GROWTH,
@@ -24,6 +24,7 @@ import ShareResultsCard from '../components/help/ShareResultsCard';
 import './hecs-precision.css';
 import HowToUseModal from '../components/help/HowToUseModal';
 import HelpHero from '../components/help/HelpHero';
+import HecsSiteMenu from '../components/help/HecsSiteMenu';
 import Image from 'next/image';
 import { getSharedPlanParams } from '../lib/help/share-plan.mjs';
 
@@ -62,28 +63,9 @@ export default function App() {
   const [showHelpModal, setShowHelpModal] = useState(false);
   const [showShareModal, setShowShareModal] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
-  const menuRef = useRef(null);
+  const closeMenu = useCallback(() => setShowMenu(false), []);
   const closeHelp = useCallback(() => setShowHelpModal(false), []);
   const closeShare = useCallback(() => setShowShareModal(false), []);
-
-  useEffect(() => {
-    if (!showMenu) return;
-    const handler = (e) => {
-      if (menuRef.current && !menuRef.current.contains(e.target)) setShowMenu(false);
-    };
-    const handleKeyDown = (event) => {
-      if (event.key === 'Escape') {
-        setShowMenu(false);
-        menuRef.current?.querySelector('button')?.focus();
-      }
-    };
-    document.addEventListener('mousedown', handler);
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', handler);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [showMenu]);
 
   useEffect(() => {
     // These are draft form defaults, synchronised after the user changes the projection start year.
@@ -259,123 +241,16 @@ export default function App() {
               <span className="hidden md:inline text-xs font-bold uppercase tracking-wider font-montserrat">Reset</span>
             </button>
 
-            {/* HAMBURGER MENU */}
-            <div className="relative" ref={menuRef}>
-              <button
-                onClick={() => setShowMenu(v => !v)}
-                className="precision-key precision-masthead-key"
-                aria-label="Menu"
-                aria-expanded={showMenu}
-                aria-controls="hecs-site-menu"
-              >
-                <span className="precision-key-icon" aria-hidden="true"><span style={{ display: 'flex', flexDirection: 'column', gap: 4, width: 16, alignItems: 'center' }}>
-                  <span style={{
-                    display: 'block', width: 16, height: 1.5, borderRadius: 2,
-                    background: 'currentColor',
-                    transformOrigin: 'center',
-                    transition: 'transform 0.22s ease, opacity 0.22s ease',
-                    transform: showMenu ? 'translateY(5.5px) rotate(45deg)' : 'none',
-                  }} />
-                  <span style={{
-                    display: 'block', width: 16, height: 1.5, borderRadius: 2,
-                    background: 'currentColor',
-                    transition: 'opacity 0.22s ease',
-                    opacity: showMenu ? 0 : 1,
-                  }} />
-                  <span style={{
-                    display: 'block', width: 16, height: 1.5, borderRadius: 2,
-                    background: 'currentColor',
-                    transformOrigin: 'center',
-                    transition: 'transform 0.22s ease, opacity 0.22s ease',
-                    transform: showMenu ? 'translateY(-5.5px) rotate(-45deg)' : 'none',
-                  }} />
-                </span></span>
-              </button>
-
-              {showMenu && (
-                <div style={{
-                  position: 'absolute', top: 'calc(100% + 12px)', right: 0,
-                  width: 260,
-                  background: 'var(--mb-paper)',
-                  border: '2px solid var(--mb-ink)',
-                  borderRadius: 16,
-                  padding: 8,
-                  boxShadow: '7px 7px 0 var(--mb-mint)',
-                  zIndex: 200,
-                  animation: 'menuFadeIn 0.25s ease forwards',
-                }} className="precision-menu" id="hecs-site-menu" role="navigation" aria-label="Site menu">
-                  <style>{`@keyframes menuFadeIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }`}</style>
-
-                  {/* GUIDES section */}
-                  <div style={{ padding: '12px 12px 6px', fontFamily: 'var(--font-archivo-black), sans-serif', fontSize: 9, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--mb-muted)' }}>
-                    Guides
-                  </div>
-                  {[
-                    { href: '/hecs-repayment-thresholds-2026-27', label: 'HECS Repayment Thresholds 2026-27', code: '01', color: 'var(--mb-sky)', text: 'var(--mb-paper)' },
-                    { href: '/hecs-indexation-2026', label: 'HECS Indexation 2026', code: '02', color: 'var(--mb-mint)' },
-                    { href: '/how-hecs-indexation-works', label: 'How HECS Indexation Works', code: '03', color: 'var(--mb-yellow)' },
-                    { href: '/hecs-debt-and-home-loans', label: 'HECS Debt & Home Loans', code: '04', color: 'var(--mb-pink)' },
-                    { href: '/real-cost-of-starting-uni-before-youre-ready', label: 'The Real Cost of Starting Uni Early', code: '05', color: 'var(--mb-mint)' },
-                    { href: '/hecs-help-vs-fee-help', label: 'HECS-HELP vs FEE-HELP', code: '06', color: 'var(--mb-yellow)' },
-                    { href: '/help-borrowing-limit', label: 'The HELP Borrowing Limit 2026', code: '07', color: 'var(--mb-pink)' },
-                  ].map(({ href, label, code, color, text = 'var(--mb-ink)' }) => (
-                    <Link
-                      key={href}
-                      href={href}
-                      onClick={() => setShowMenu(false)}
-                      style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', borderRadius: 10, textDecoration: 'none', transition: 'background 0.15s' }}
-                      onMouseEnter={e => e.currentTarget.style.background = 'var(--mb-cream)'}
-                      onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
-                    >
-                      <span aria-hidden="true" style={{ width: 28, height: 28, borderRadius: 8, border: '1.5px solid var(--mb-ink)', background: color, color: text, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-archivo-black), sans-serif', fontSize: 9, flexShrink: 0 }}>{code}</span>
-                      <span style={{ fontFamily: 'var(--font-instrument-sans), sans-serif', fontSize: 13, fontWeight: 700, color: 'var(--mb-ink)', lineHeight: 1.3 }}>{label}</span>
-                    </Link>
-                  ))}
-
-                  {/* Divider */}
-                  <div style={{ height: 1, background: 'rgba(17,20,17,0.12)', margin: '6px 12px' }} />
-
-                  {/* MORE section */}
-                  <div style={{ padding: '6px 12px 6px', fontFamily: 'var(--font-archivo-black), sans-serif', fontSize: 9, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--mb-muted)' }}>
-                    More
-                  </div>
-                  <button
-                    onClick={() => { setShowMenu(false); setShowHelpModal(true); }}
-                    style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', borderRadius: 10, width: '100%', background: 'transparent', border: 'none', cursor: 'pointer', textAlign: 'left', transition: 'background 0.15s' }}
-                    onMouseEnter={e => e.currentTarget.style.background = 'var(--mb-cream)'}
-                    onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
-                  >
-                    <span aria-hidden="true" style={{ width: 28, height: 28, borderRadius: 8, border: '1.5px solid var(--mb-ink)', background: 'var(--mb-yellow)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-archivo-black), sans-serif', fontSize: 11, flexShrink: 0 }}>?</span>
-                    <span style={{ fontFamily: 'var(--font-instrument-sans), sans-serif', fontSize: 13, fontWeight: 600, color: 'var(--mb-ink)' }}>How to use this calculator</span>
-                  </button>
-                  <Link
-                    href="/privacy-policy"
-                    onClick={() => setShowMenu(false)}
-                    style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', borderRadius: 10, textDecoration: 'none', transition: 'background 0.15s' }}
-                    onMouseEnter={e => e.currentTarget.style.background = 'var(--mb-cream)'}
-                    onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
-                  >
-                    <span aria-hidden="true" style={{ width: 28, height: 28, borderRadius: 8, border: '1.5px solid var(--mb-ink)', background: 'var(--mb-pink)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-archivo-black), sans-serif', fontSize: 10, flexShrink: 0 }}>P</span>
-                    <span style={{ fontFamily: 'var(--font-instrument-sans), sans-serif', fontSize: 13, fontWeight: 600, color: 'var(--mb-ink)' }}>Privacy policy</span>
-                  </Link>
-                  <a
-                    href="https://allthatsnext.com"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => setShowMenu(false)}
-                    style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', borderRadius: 10, textDecoration: 'none', transition: 'background 0.15s' }}
-                    onMouseEnter={e => e.currentTarget.style.background = 'var(--mb-cream)'}
-                    onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
-                  >
-                    <span aria-hidden="true" style={{ width: 28, height: 28, borderRadius: 8, border: '1.5px solid var(--mb-ink)', background: 'var(--mb-sky)', color: 'var(--mb-paper)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-archivo-black), sans-serif', fontSize: 8, flexShrink: 0 }}>ATN</span>
-                    <span style={{ fontFamily: 'var(--font-instrument-sans), sans-serif', fontSize: 13, fontWeight: 600, color: 'var(--mb-ink)' }}>All That&apos;s Next</span>
-                  </a>
-                </div>
-              )}
-            </div>
+            <button type="button" onClick={() => setShowMenu(true)}
+              className="precision-key precision-masthead-key" aria-label="Menu"
+              aria-haspopup="dialog" aria-expanded={showMenu} aria-controls="hecs-site-menu">
+              <span className="precision-key-icon"><Menu size={17} aria-hidden="true" /></span>
+            </button>
           </div>
         </div>
       </header>
+
+      <HecsSiteMenu open={showMenu} onClose={closeMenu} onOpenHelp={() => setShowHelpModal(true)} />
 
       <main className="relative z-10 app-fade-in">
         <HelpHero onOpenHelp={() => setShowHelpModal(true)} />

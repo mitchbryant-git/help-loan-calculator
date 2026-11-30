@@ -11,17 +11,20 @@ import {
 
 const sources = [
   {
-    label: 'Study Assist — loan repayments',
+    label: 'Study Assist',
+    title: 'Study Assist: Loan repayments',
     href: STUDY_ASSIST_REPAYMENTS_URL,
     detail: '2026–27 threshold and marginal repayment formula',
   },
   {
-    label: 'ATO — repayment thresholds and rates',
+    label: 'ATO',
+    title: 'ATO: Repayment thresholds and rates',
     href: ATO_RATES_URL,
     detail: 'Official current and historical repayment rules',
   },
   {
-    label: 'ATO — indexation rates',
+    label: 'ATO',
+    title: 'ATO: Indexation rates',
     href: ATO_INDEXATION_URL,
     detail: 'Official annual study-loan indexation history',
   },
@@ -97,7 +100,7 @@ export default function MethodAndSources({ indexationRate, wageGrowth }) {
               rel="noopener noreferrer"
               className="precision-source-key"
             >
-              <span className="precision-source-label">{source.label}</span>
+              <span className="precision-source-label" aria-hidden="true">{source.label === 'Study Assist' ? <span>Study<br />Assist</span> : source.label}</span>
               <span className="precision-guide-copy"><strong>{source.title}</strong><span>{source.detail}</span></span>
               <ExternalLink size={14} aria-hidden="true" />
             </a>
