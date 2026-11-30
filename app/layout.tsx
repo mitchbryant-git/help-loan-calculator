@@ -11,7 +11,7 @@ import "./globals.css";
 const anybody = Anybody({
   variable: "--font-anybody",
   subsets: ["latin"],
-  weight: ["400", "600", "700", "800"],
+  weight: ["400", "600", "700", "800", "900"],
 });
 
 const geistMono = Geist_Mono({

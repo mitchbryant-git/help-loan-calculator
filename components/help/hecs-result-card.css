@@ -1,0 +1,41 @@
+/* Scoped from the approved HECS share-card HTML, at a fixed 4:5 ratio. */
+.hecs-result-card { width:100%; color:#111411; font-family:var(--font-instrument-sans),Arial,sans-serif; }
+.hecs-result-card *, .hecs-result-card { box-sizing:border-box; }
+.hecs-result-face {
+  --ink:#111411; --mint:#08D8B8; --cream:#E8D8D0; --white:#FFFFFF;
+  --display:var(--font-anybody),Arial,sans-serif;
+  width:100%; color:var(--ink); font-family:inherit; text-align:left;
+}
+.hecs-result-face {width:min(100%,1000px);aspect-ratio:4/5;position:relative;container-type:inline-size;isolation:isolate;overflow:hidden;background:var(--cream);font-variant-numeric:tabular-nums;text-size-adjust:none;-webkit-text-size-adjust:none}
+ .hecs-result-face .card-shell{object-fit:fill;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:block}
+ .hecs-result-face .slot{position:absolute;z-index:1;min-width:0}
+ .hecs-result-face .topline{left:10%;top:8.15%;width:80%;display:flex;align-items:center;gap:2.0cqw;color:var(--white);font-size:calc(1.78cqw * var(--result-header-scale,1));font-weight:700;letter-spacing:.075em;white-space:nowrap}
+ .hecs-result-face .topline .divider{width:1px;height:3.8cqw;background:#FFFFFF66;margin:0 .4cqw}
+ .hecs-result-face .status{display:flex;align-items:center;gap:1cqw;color:var(--mint);font-size:1.65cqw}
+ .hecs-result-face .status i{width:1.45cqw;height:1.45cqw;background:var(--mint);border-radius:50%;box-shadow:inset 0 .12cqw .16cqw #FFFFFF65}
+ .hecs-result-face .label{font-size:2.05cqw;line-height:1.2;letter-spacing:.105em;font-weight:700;text-transform:uppercase}
+ .hecs-result-face .payoff{left:11.7%;top:17.5%;width:54.5%}
+ .hecs-result-face .payoff .label{font-size:2.42cqw;letter-spacing:.14em}
+ .hecs-result-face .duration{font-family:var(--display);font-size:10.35cqw;font-weight:900;letter-spacing:-.055em;line-height:1.05;margin:1.25cqw 0 .7cqw;white-space:nowrap}
+ .hecs-result-face .description{font-size:2.82cqw;font-weight:650;letter-spacing:-.024em;line-height:1.27;max-width:51cqw;color:#102f28}
+ .hecs-result-face .fy{left:68.9%;top:18.7%;width:22.8%;height:12.5%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1.3cqw;text-align:center}
+ .hecs-result-face .fy .label{font-size:2.1cqw;letter-spacing:.13em}
+ .hecs-result-face .fy hr{width:76%;border:0;height:1px;background:#11141180;margin:0}
+ .hecs-result-face .fy strong{font-family:var(--display);font-weight:900;font-size:3.85cqw;letter-spacing:-.035em;line-height:1.1;white-space:nowrap}
+ .hecs-result-face .metric{width:40.5%;height:12.24%;display:flex;flex-direction:column;justify-content:center;gap:1.1cqw;padding-left:1.0cqw}
+ .hecs-result-face .metric strong{font-family:var(--display);font-size:5.28cqw;letter-spacing:-.04em;font-weight:900;line-height:1.08;white-space:nowrap}
+ .hecs-result-face .metric-a{left:10.0%;top:40.08%}.metric-b{left:53.2%;top:40.08%}.metric-c{left:10.0%;top:53.2%}.metric-d{left:53.2%;top:53.2%}
+ .hecs-result-face .scenario{left:8.3%;top:66.8%;width:83.4%;height:8.88%;display:flex;align-items:center;gap:1.8cqw}
+ .hecs-result-face .scenario-badge{width:46%;flex-shrink:0;text-align:center;color:var(--white);font-weight:800;font-size:2.0cqw;letter-spacing:.11em;text-transform:uppercase;white-space:nowrap;line-height:1.1}
+ .hecs-result-face .scenario-divider{height:4.7cqw;width:1px;background:#11141199}
+ .hecs-result-face .scenario-copy{font-weight:650;font-size:2.28cqw;line-height:1.2;letter-spacing:-.03em}
+ .hecs-result-face .footer{left:10%;top:79.1%;width:82%;font-size:1.9cqw;line-height:1.48;letter-spacing:.115em;font-weight:600;text-transform:uppercase}
+ .hecs-result-face .footer .url{font-size:2.0cqw;letter-spacing:.035em;font-weight:850;white-space:nowrap}
+.hecs-result-face .label { color:inherit; padding:0; margin:0; }
+.hecs-result-face .status { white-space:nowrap; }
+.hecs-result-face .metric { margin:0; }
+.hecs-result-events { background:#E8D8D0; padding:clamp(14px,3.6%,36px) 10% clamp(16px,4.2%,42px); }
+.hecs-result-events p { font-weight:700; margin:0 0 .45em; }
+.hecs-result-events ul { padding-left:1.15em; margin:0; list-style:disc; }
+.hecs-result-events li + li { margin-top:.22em; }
+.hecs-result-card { line-height:normal; }

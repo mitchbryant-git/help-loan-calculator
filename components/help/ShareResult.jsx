@@ -1,3 +1,4 @@
+import HecsResultCard, { saveResultCard } from './HecsResultCard';
 import { usePrecisionDialog } from './usePrecisionDialog';
 import { PrecisionStripes } from './PrecisionHousing';
 import { formatFinancialYear } from './financialYear';
@@ -7,33 +8,22 @@ import { Check, Copy, Download, Share2, X } from 'lucide-react';
 import { FINANCIAL_YEAR, formatCurrency } from '../../lib/hecsRates';
 import { buildShareUrl } from '../../lib/help/share-plan.mjs';
 
-const SCENARIO_TYPES = {
-  promotion: { colour: '#F8D018', symbol: '↑' },
-  voluntary: { colour: '#08D8B8', symbol: '$' },
-  break: { colour: '#0068D8', symbol: 'II' },
-  reduction: { colour: '#F84878', symbol: '↓' },
-};
-
 function scenarioLabels(events) {
   return [
     ...events.promotions.map((event, index) => ({
       id: `promotion-${event.year}-${index}`,
-      kind: 'promotion',
       label: `Income +${event.percent}% in ${formatFinancialYear(event.year)}`,
     })),
     ...events.voluntary.map((event, index) => ({
       id: `voluntary-${event.year}-${index}`,
-      kind: 'voluntary',
       label: `${formatCurrency(event.amount)} extra in ${formatFinancialYear(event.year)}`,
     })),
     ...events.breaks.map((event, index) => ({
       id: `break-${event.startYear}-${index}`,
-      kind: 'break',
       label: `${event.duration}-year break from ${formatFinancialYear(event.startYear)}`,
     })),
     ...events.reductions.map((event, index) => ({
       id: `reduction-${event.year}-${index}`,
-      kind: 'reduction',
       label: `Income −${event.percent}% in ${formatFinancialYear(event.year)}`,
     })),
   ];
@@ -87,7 +77,23 @@ export default function ShareResult({
 
   const url = buildShareUrl(inputs, events);
   const noDebt = Number(inputs.startingDebt) === 0;
-  const payoffLength = noDebt ? 'No debt' : isDebtFree ? `${timelineData.length} years` : '50+ years';
+  const year = isDebtFree ? formatFinancialYear(finalYear) : '';
+  const result = {
+    duration: noDebt ? 'No debt' : isDebtFree ? `${timelineData.length} ${timelineData.length === 1 ? 'year' : 'years'}` : '50+ years',
+    description: noDebt ? 'There is no balance to project.' : isDebtFree
+      ? `Estimated payoff in FY ${year}${finalAge ? ',' : '.'}`
+      : 'Balance remains after the 50-year projection.',
+    ageLine: isDebtFree && finalAge ? `around age ${finalAge}.` : '',
+    yearLabel: isDebtFree ? 'Payoff FY' : 'Projection',
+    yearValue: isDebtFree ? year : noDebt ? 'Not needed' : '50 years',
+    figures: [
+      ['a', 'Starting debt', formatCurrency(inputs.startingDebt)],
+      ['b', 'Repayment income', formatCurrency(inputs.startingIncome)],
+      ['c', 'Total repaid', formatCurrency(totalPaid)],
+      ['d', 'Indexation added', formatCurrency(totalIndexation)],
+    ],
+    settings: FINANCIAL_YEAR,
+  };
 
   const handleShare = async () => {
     try {
@@ -121,23 +127,14 @@ export default function ShareResult({
     setIsSaving(true);
     setStatus('');
     try {
-      const html2canvas = (await import('html2canvas')).default;
-      const canvas = await html2canvas(cardRef.current, {
-        backgroundColor: '#fff9f2',
-        scale: 2,
-        useCORS: true,
-        logging: false,
-        onclone: (_, card) => card.classList.add('precision-export-render'),
-      });
-      const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
-      if (!blob) throw new Error('Image export failed');
+      const blob = await saveResultCard(cardRef.current);
 
       const objectUrl = URL.createObjectURL(blob);
       const anchor = document.createElement('a');
       anchor.href = objectUrl;
       anchor.download = 'my-hecs-debt-estimate.png';
       anchor.click();
-      URL.revokeObjectURL(objectUrl);
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 30_000);
       setStatus('Image saved');
     } catch {
       setStatus('Could not save image');
@@ -179,74 +176,7 @@ export default function ShareResult({
             Send someone a live, editable calculator link or save this result card as an image.
           </p>
 
-          <div ref={cardRef} className="share-pass">
-            <div className="share-pass__system-bar">
-              <span>ATN-01 // HECS // RESULT FILE</span>
-              <span><i /> Projection generated</span>
-            </div>
-
-            <div className="share-pass__hero">
-              <div>
-                <p>Estimated loan payoff</p>
-                <strong>{payoffLength}</strong>
-                <span>
-                  {isDebtFree
-                    ? `Estimated payoff in FY ${formatFinancialYear(finalYear)}, around age ${finalAge}.`
-                    : noDebt ? 'There is no balance to project.' : 'Balance remains after the 50-year projection.'}
-                </span>
-              </div>
-              <div className="share-pass__year">
-                <span>{isDebtFree ? "Payoff FY" : "Projection"}</span>
-                <strong>{isDebtFree ? formatFinancialYear(finalYear) : noDebt ? 'Not needed' : '50 years'}</strong>
-              </div>
-            </div>
-
-            <dl className="share-pass__metrics">
-              {[
-                ['Starting debt', formatCurrency(inputs.startingDebt), 'sky'],
-                ['Repayment income', formatCurrency(inputs.startingIncome), 'yellow'],
-                ['Total repaid', formatCurrency(totalPaid), 'mint'],
-                ['Indexation added', formatCurrency(totalIndexation), 'pink'],
-              ].map(([label, value, tone]) => (
-                <div key={label} className={`share-pass__metric share-pass__metric--${tone}`}>
-                  <dt>{label}</dt>
-                  <dd>{value}</dd>
-                </div>
-              ))}
-            </dl>
-
-            {scenarios.length ? (
-              <div className="share-pass__scenarios">
-                <p>Optional events included</p>
-                <ul>
-                  {scenarios.map((scenario) => {
-                    const config = SCENARIO_TYPES[scenario.kind];
-                    return (
-                      <li key={scenario.id} style={{ '--scenario-colour': config.colour }}>
-                        <i>{config.symbol}</i>
-                        {scenario.label}
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            ) : (
-              <div className="share-pass__baseline">
-                <span>Baseline projection</span>
-                No optional life events included
-              </div>
-            )}
-
-            <div className="share-pass__footer">
-              <span>{FINANCIAL_YEAR} settings</span>
-              <span>Educational estimate only</span>
-              <strong>allthatsnext.com/hecs-debt-calculator</strong>
-            </div>
-
-            <div className="share-pass__stripes" aria-hidden="true">
-              <i /><i /><i /><i />
-            </div>
-          </div>
+          <HecsResultCard cardRef={cardRef} result={result} scenarios={scenarios} />
 
           <div className="share-centre__actions">
             <button type="button" onClick={handleShare} className="share-action share-action--mint">
