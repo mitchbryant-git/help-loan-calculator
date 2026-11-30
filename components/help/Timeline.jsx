@@ -398,6 +398,13 @@ export default function Timeline({
     .filter(([kind]) => rawEvents.some((event) => event.kind === kind))
     .map(([kind, config]) => ({ kind, ...config }));
 
+  const payoffDate = (className) => (
+    <div className={className}>
+      <span>{cleared ? 'Payoff FY' : 'Last modelled FY'}</span>
+      <strong>{formatFinancialYear(finalRow.year)}</strong>
+    </div>
+  );
+
   return (
     <section
       id="repayment-timeline"
@@ -406,8 +413,8 @@ export default function Timeline({
       aria-labelledby="timeline-title"
     >
       <PrecisionHeading title="Repayment timeline" id="timeline-title" icon={ChartLine}
-        detail="Touch or hover the chart to inspect any financial year."
-        extra={<div className="precision-payoff-fy"><span>{cleared ? 'Payoff FY' : 'Last modelled FY'}</span><strong>{formatFinancialYear(finalRow.year)}</strong></div>} />
+        detail={<><span className="precision-timeline-desktop-detail">Touch or hover the chart to inspect any financial year.</span><span className="precision-timeline-mobile-detail">Tap the chart to explore a financial year.</span></>}
+        extra={payoffDate('precision-payoff-fy precision-timeline-desktop-payoff')} />
 
       <div className="timeline-console__body precision-insert precision-chart-insert">
         <dl className="timeline-console__hud precision-chart-readout" aria-label={`Projection details for ${formatFinancialYear(activeRow.year)}`}>
@@ -452,6 +459,8 @@ export default function Timeline({
             <span><i className="timeline-console__line timeline-console__line--current" /> Current path</span>
             {hasLifeEvents ? <span><i className="timeline-console__line timeline-console__line--baseline" /> Original path</span> : null}
           </div>
+
+          {payoffDate('precision-payoff-fy precision-timeline-mobile-payoff')}
 
           {legendEvents.length ? (
             <div className="timeline-console__event-legend" aria-label="Life event markers">
