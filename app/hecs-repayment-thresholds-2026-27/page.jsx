@@ -1,8 +1,9 @@
 /* eslint-disable react/no-unescaped-entities */
+import { ArrowRight, Info } from 'lucide-react';
 import { REPAYMENT_BANDS, ATO_RATES_URL, STUDY_ASSIST_REPAYMENTS_URL, ATO_INDEXATION_URL } from '../../lib/hecsRates';
 import GuideSchema from '../../components/help/GuideSchema';
 import GuideSiteHeader from '../../components/help/GuideSiteHeader';
-import { GuidePageFooter, GuidePageIntro, GuideRelatedGuides } from '../../components/help/GuidePageChrome';
+import { GuideChapter, GuideAction, GuideNumbers, GuidePanel, GuidePageFooter, GuidePageIntro, GuideReading, GuideRelatedGuides } from '../../components/help/GuidePageChrome';
 
 export const metadata = {
   twitter: { card: 'summary_large_image', title: "HECS Repayment Thresholds 2026-27", description: "See when HECS repayments start, how the rates work and what they could mean for you.", images: ['https://allthatsnext.com/hecs-debt-calculator/brand/help/hecs-loaded-social-atn-lettering-v3.png'] },
@@ -23,111 +24,135 @@ export const metadata = {
 };
 
 
+const sections = [
+  {
+    "id": "short",
+    "title": "The Short Version"
+  },
+  {
+    "id": "rates",
+    "title": "The 2026-27 Repayment Rates"
+  },
+  {
+    "id": "examples",
+    "title": "What This Looks Like in Real Money"
+  },
+  {
+    "id": "threshold",
+    "title": "Why the Threshold Moved"
+  },
+  {
+    "id": "catch",
+    "title": "The Catch"
+  },
+  {
+    "id": "sources",
+    "title": "Where This Info Comes From"
+  }
+];
+const readout = {
+  "label": "Repayment threshold · FY 2026–27",
+  "value": "$69,528",
+  "note": "Compulsory repayments start above this"
+};
+
 export default function GuideRepaymentThresholds2026() {
   return (
-    <div className="guide-article-page min-h-screen pb-20">
-      <div className="guide-article-background" aria-hidden="true" />
+    <div className="atn-guide">
 
       <GuideSchema metadata={metadata} />
-      <GuideSiteHeader />
+      <GuideSiteHeader currentGuide="/hecs-repayment-thresholds-2026-27" />
 
-      <main className="max-w-3xl mx-auto px-4 py-8 relative z-10 app-fade-in">
+      <main className="guide-main" id="main">
         <GuidePageIntro
           code="01"
-          accent="sky"
+          readout={readout}
           title="HECS-HELP Repayment Thresholds 2026–27: What You Pay This Year"
           summary="Understand the $69,528 starting threshold, the new marginal repayment formula, and how much compulsory repayment different incomes produce."        />
 
         {/* Article */}
-        <article className="space-y-8">
+        <GuideReading sections={sections}>
           {/* Section: The Short Version */}
-          <section className="space-y-4">
-            <h3 className="text-xl font-bold font-montserrat text-[#62FFDA]">The Short Version</h3>
-            <p className="text-[#CFCFCF] leading-relaxed">In 2026-27, compulsory repayments start when your repayment income goes above $69,528. Marginal rates apply above the threshold, with a 10% cap on total repayment income at higher incomes.</p>
-          </section>
+          <GuideChapter section={sections[0]} index={0}>
+            <p className="lede leading-relaxed">In 2026-27, compulsory repayments start when your repayment income goes above <strong>$69,528</strong>. Marginal rates apply above the threshold, with a 10% cap on total repayment income at higher incomes.</p>
+          </GuideChapter>
 
           {/* Section: The 2026-27 Repayment Rates */}
-          <section className="space-y-4">
-            <h3 className="text-xl font-bold font-montserrat text-[#62FFDA]">The 2026-27 Repayment Rates</h3>
+          <GuideChapter section={sections[1]} index={1}>
 
-            <div className="rounded-xl overflow-hidden border glass-dark border-white/5">
-              <div className="grid grid-cols-2 text-[10px] font-bold uppercase p-3 border-b border-[#333] bg-white/5">
-                <div className="text-left">Repayment Income</div>
-                <div className="text-right">Rate</div>
-              </div>
-              {REPAYMENT_BANDS.map((band, i, arr) => (
-                <div key={band.id} className={`grid grid-cols-2 text-[11px] sm:text-sm p-3 ${i < arr.length - 1 ? 'border-b border-[#333]' : ''}`}>
-                  <div className="text-left font-mono text-[#CFCFCF]">{band.rangeLabel}</div>
-                  <div className="text-right text-[#CFCFCF]">{band.calcLabel}</div>
-                </div>
-              ))}
-            </div>
+            <GuidePanel title="Repayment rates" detail="FY 2026–27"><table><thead><tr><th scope="col">Repayment Income</th><th scope="col">Rate</th></tr></thead><tbody>{REPAYMENT_BANDS.map(band => <tr key={band.id}><th scope="row">{band.rangeLabel}</th><td>{band.calcLabel}</td></tr>)}</tbody></table></GuidePanel>
 
-            <p className="text-[#CFCFCF] leading-relaxed">
+            <p className="leading-relaxed">
               Your repayment income isn't just your salary. The ATO adds your taxable income, reportable fringe benefits, total net investment losses, and reportable super contributions. Worth remembering if you salary package.
             </p>
-          </section>
+          </GuideChapter>
 
           {/* Section: What This Looks Like in Real Money */}
-          <section className="space-y-4">
-            <h3 className="text-xl font-bold font-montserrat text-[#62FFDA]">What This Looks Like in Real Money</h3>
-            <p className="text-[#CFCFCF] leading-relaxed">
-              <strong className="text-white">Earning $72,000:</strong> You're $2,472 over the threshold. 15c per dollar on that = <strong className="text-white">$370.80 for the year</strong>. About $31 a month.
-            </p>
-            <p className="text-[#CFCFCF] leading-relaxed">
-              <strong className="text-white">Earning $80,000:</strong> $10,472 over. 15c x $10,472 = <strong className="text-white">$1,570.80 for the year</strong>. About $131 a month.
-            </p>
-            <p className="text-[#CFCFCF] leading-relaxed">
-              <strong className="text-white">Earning $100,000:</strong> $30,472 over. 15c x $30,472 = <strong className="text-white">$4,570.80 for the year</strong>. About $381 a month.
-            </p>
-          </section>
+          <GuideChapter section={sections[2]} index={2}>
+            <GuidePanel kind="example" title="Three incomes. Three repayments.">
+              <div className="example">
+                <div className="example-income">Earning <strong>$72,000:</strong></div>
+                <div className="example-numbers" aria-hidden="true"><div><span>For the year</span><b>$370.80</b></div><div><span>About per month</span><b>$31</b></div></div>
+                <p>You're $2,472 over the threshold. 15c per dollar on that = <strong>$370.80 for the year</strong>. About $31 a month.</p>
+              </div>
+              <div className="example">
+                <div className="example-income">Earning <strong>$80,000:</strong></div>
+                <div className="example-numbers" aria-hidden="true"><div><span>For the year</span><b>$1,570.80</b></div><div><span>About per month</span><b>$131</b></div></div>
+                <p>$10,472 over. 15c x $10,472 = <strong>$1,570.80 for the year</strong>. About $131 a month.</p>
+              </div>
+              <div className="example">
+                <div className="example-income">Earning <strong>$100,000:</strong></div>
+                <div className="example-numbers" aria-hidden="true"><div><span>For the year</span><b>$4,570.80</b></div><div><span>About per month</span><b>$381</b></div></div>
+                <p>$30,472 over. 15c x $30,472 = <strong>$4,570.80 for the year</strong>. About $381 a month.</p>
+              </div>
+            </GuidePanel>
+          </GuideChapter>
 
           {/* Section: Why the Threshold Moved */}
-          <section className="space-y-4">
-            <h3 className="text-xl font-bold font-montserrat text-[#62FFDA]">Why the Threshold Moved</h3>
-            <p className="text-[#CFCFCF] leading-relaxed">
+          <GuideChapter section={sections[3]} index={3}>
+            <p className="leading-relaxed">
               The threshold rises most years in line with wage growth, so the line between paying nothing and paying something keeps pace with typical incomes. It moved from $67,000 in 2025-26 to $69,528 this year: on $80,000, that shift alone is worth $379.20 less in compulsory repayments than the same salary would have paid last year, with no pay rise involved.
             </p>
-            <p className="text-[#CFCFCF] leading-relaxed">
+            <div className="threshold-compare" aria-hidden="true"><div><span>2025–26</span><strong>$67,000</strong></div><div className="compare-arrow"><ArrowRight size={18} /></div><div><span>2026–27</span><strong>$69,528</strong></div></div>
+            <p className="leading-relaxed">
               Feels like a win, and short term it is. But there's a flip side.
             </p>
-          </section>
+          </GuideChapter>
 
           {/* Section: The Catch */}
-          <section className="space-y-4">
-            <h3 className="text-xl font-bold font-montserrat text-[#62FFDA]">The Catch</h3>
-            <p className="text-[#CFCFCF] leading-relaxed">
+          <GuideChapter section={sections[4]} index={4}>
+            <p className="leading-relaxed">
               Smaller compulsory repayments mean your balance hangs around longer. And every year it's still there, it gets indexed. The 1 June 2026 indexation rate was 2.8%, so a $30,000 balance grew by $840 this year alone. Lower repayments now can quietly mean more indexation over the life of the loan.
             </p>
-            <p className="text-[#CFCFCF] leading-relaxed">
-              That's not a reason to panic. It's a reason to know your timeline. <strong className="text-white">Want to see exactly when you'll be debt free?</strong>{' '}
-              <a href="https://allthatsnext.com/hecs-debt-calculator" className="text-[#0081CB] hover:text-[#62FFDA] transition-colors font-bold underline underline-offset-2">
+            <GuideNumbers rows={{ title: "1 June 2026 indexation", items: [["Starting balance", "$30,000"], ["Indexation rate", "2.8%"], ["Added to debt", "+$840"]] }} />
+            <p className="leading-relaxed">
+              That's not a reason to panic. It's a reason to know your timeline. <strong>Want to see exactly when you'll be debt free?</strong>{' '}
+              <a href="https://allthatsnext.com/hecs-debt-calculator" className="transition-colors font-bold underline underline-offset-2">
                 Use the HECS Debt Calculator →
               </a>{' '}
               Model a pay rise, a voluntary repayment, or a gap year and watch the payoff date move.
             </p>
-          </section>
+            <div className="article-cta"><div><h3>See what changes when life changes.</h3><p>Explore your own HECS repayment timeline.</p></div><GuideAction href="/#calculator">Start planning</GuideAction></div>
+          </GuideChapter>
 
           {/* Section: Where This Info Comes From */}
-          <section className="space-y-4">
-            <h3 className="text-xl font-bold font-montserrat text-[#62FFDA]">Where This Info Comes From</h3>
-            <p className="text-[#CFCFCF] leading-relaxed">
+          <GuideChapter section={sections[5]} index={5}>
+            <p className="leading-relaxed">
               The 2026-27 threshold and rates are sourced from the{' '}
-              <a href={ATO_RATES_URL} target="_blank" rel="noopener noreferrer" className="text-[#0081CB] hover:text-[#62FFDA] transition-colors underline underline-offset-2">
+              <a href={ATO_RATES_URL} target="_blank" rel="noopener noreferrer" className="transition-colors underline underline-offset-2">
                 Australian Taxation Office
               </a>{' '}and{' '}
-              <a href={STUDY_ASSIST_REPAYMENTS_URL} target="_blank" rel="noopener noreferrer" className="text-[#0081CB] hover:text-[#62FFDA] transition-colors underline underline-offset-2">
+              <a href={STUDY_ASSIST_REPAYMENTS_URL} target="_blank" rel="noopener noreferrer" className="transition-colors underline underline-offset-2">
                 Study Assist
               </a>. Indexation rates are published by the{' '}
-              <a href={ATO_INDEXATION_URL} target="_blank" rel="noopener noreferrer" className="text-[#0081CB] hover:text-[#62FFDA] transition-colors underline underline-offset-2">
+              <a href={ATO_INDEXATION_URL} target="_blank" rel="noopener noreferrer" className="transition-colors underline underline-offset-2">
                 ATO here
               </a>.
             </p>
-            <p className="text-[#CFCFCF]/60 text-sm italic leading-relaxed">
-              This guide is for educational purposes only and is not financial advice. Always verify figures with the ATO.
-            </p>
-          </section>
-        <p className="text-[#CFCFCF] leading-relaxed">Repayment income can include more than your salary. Check the ATO rules if you have other income or salary packaging.</p></article>
+            <div className="source-note"><span className="mini-recess"><Info size={18} aria-hidden="true" /></span><p>This guide is for educational purposes only and is not financial advice. Always verify figures with the ATO.</p></div>
+
+        <p className="leading-relaxed">Repayment income can include more than your salary. Check the ATO rules if you have other income or salary packaging.</p></GuideChapter>
+        </GuideReading>
 
         <GuideRelatedGuides guides={[
           { href: '/hecs-indexation-2026', title: 'HECS Indexation 2026' },

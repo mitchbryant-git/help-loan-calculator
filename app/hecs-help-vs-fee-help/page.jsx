@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import GuideSchema from '../../components/help/GuideSchema';
 import GuideSiteHeader from '../../components/help/GuideSiteHeader';
-import { GuidePageFooter, GuidePageIntro, GuideRelatedGuides } from '../../components/help/GuidePageChrome';
+import { GuideChapter, GuidePanel, GuidePageFooter, GuidePageIntro, GuideReading, GuideRelatedGuides } from '../../components/help/GuidePageChrome';
 
 export const metadata = {
   twitter: { card: 'summary_large_image', title: "HECS-HELP vs FEE-HELP | What's the Difference?", description: "Know which loan applies to your study, what it covers and whether extra loan fees could apply.", images: ['https://allthatsnext.com/hecs-debt-calculator/brand/help/hecs-loaded-social-atn-lettering-v3.png'] },
@@ -22,66 +22,100 @@ export const metadata = {
   },
 };
 
+const sections = [
+  {
+    "id": "loan-types",
+    "title": "There's More Than One Type of Student Loan"
+  },
+  {
+    "id": "hecs-help",
+    "title": "HECS-HELP"
+  },
+  {
+    "id": "fee-help",
+    "title": "FEE-HELP"
+  },
+  {
+    "id": "different-debt",
+    "title": "Same Degree, Very Different Debt"
+  },
+  {
+    "id": "comparison",
+    "title": "The Quick Comparison"
+  },
+  {
+    "id": "repayment",
+    "title": "Both Get Repaid the Same Way"
+  },
+  {
+    "id": "bottom-line",
+    "title": "The Bottom Line"
+  },
+  {
+    "id": "sources",
+    "title": "Where This Info Comes From"
+  }
+];
+const readout = {
+  "label": "Comparing student loan types",
+  "value": "2",
+  "note": "HECS-HELP and FEE-HELP"
+};
+
 export default function GuideHecsVsFeeHelp() {
   return (
-    <div className="guide-article-page min-h-screen pb-20">
-      <div className="guide-article-background" aria-hidden="true" />
+    <div className="atn-guide">
 
       <GuideSchema metadata={metadata} />
-      <GuideSiteHeader />
+      <GuideSiteHeader currentGuide="/hecs-help-vs-fee-help" />
 
-      <main className="max-w-3xl mx-auto px-4 py-8 relative z-10 app-fade-in">
+      <main className="guide-main" id="main">
         <GuidePageIntro
           code="06"
-          accent="mint"
+          readout={readout}
           title="HECS-HELP vs FEE-HELP: What's the Difference?"
           summary="Understand which loan applies to which kind of university place, why course prices can differ dramatically, and what both loans have in common once repayment begins."
         />
 
         {/* Article */}
-        <article className="space-y-8">
+        <GuideReading sections={sections}>
           {/* Section: More Than One Type */}
-          <section className="space-y-4">
-            <h3 className="text-xl font-bold font-montserrat text-[#62FFDA]">There's More Than One Type of Student Loan</h3>
-            <p className="text-[#CFCFCF] leading-relaxed">
+          <GuideChapter section={sections[0]} index={0}>
+            <p className="lede leading-relaxed">
               When people say "HECS," they usually mean any student loan from the government. But there are actually two main loan types, and which one you get makes a big difference to how much debt you end up with.
             </p>
-          </section>
+          </GuideChapter>
 
           {/* Section: HECS-HELP */}
-          <section className="space-y-4">
-            <h3 className="text-xl font-bold font-montserrat text-[#62FFDA]">HECS-HELP</h3>
-            <p className="text-[#CFCFCF] leading-relaxed">
-              This is what most students get. It's for <strong className="text-white">Commonwealth Supported Places (CSPs)</strong> at public universities, where the government subsidises a large chunk of your tuition. You only pay the leftover portion, called the "student contribution."
+          <GuideChapter section={sections[1]} index={1}>
+            <p className="leading-relaxed">
+              This is what most students get. It's for <strong>Commonwealth Supported Places (CSPs)</strong> at public universities, where the government subsidises a large chunk of your tuition. You only pay the leftover portion, called the "student contribution."
             </p>
-            <p className="text-[#CFCFCF] leading-relaxed">Check the student contribution for your actual course before you enrol.</p>
-          </section>
+            <p className="leading-relaxed">Check the student contribution for your actual course before you enrol.</p>
+          </GuideChapter>
 
           {/* Section: FEE-HELP */}
-          <section className="space-y-4">
-            <h3 className="text-xl font-bold font-montserrat text-[#62FFDA]">FEE-HELP</h3>
-            <p className="text-[#CFCFCF] leading-relaxed">
-              This is for students who <strong className="text-white">don't</strong> have a Commonwealth Supported Place. That usually means you're at a private university (like Bond or Torrens) or doing a postgraduate degree at a public uni that doesn't offer CSPs for that course.
+          <GuideChapter section={sections[2]} index={2}>
+            <p className="leading-relaxed">
+              This is for students who <strong>don't</strong> have a Commonwealth Supported Place. That usually means you're at a private university (like Bond or Torrens) or doing a postgraduate degree at a public uni that doesn't offer CSPs for that course.
             </p>
-            <p className="text-[#CFCFCF] leading-relaxed">With FEE-HELP, you pay the full tuition cost. Check the fees for your actual course.</p>
-          </section>
+            <p className="leading-relaxed">With FEE-HELP, you pay the full tuition cost. Check the fees for your actual course.</p>
+          </GuideChapter>
 
           {/* Section: Same Degree, Very Different Debt */}
-          <section className="space-y-4"><h3 className="text-xl font-bold font-montserrat text-[#62FFDA]">Same Degree, Very Different Debt</h3><p className="text-[#CFCFCF] leading-relaxed">You need enough available HELP balance to cover your study. Check it before you commit, especially if the course costs more than you can borrow.</p><Link href="/help-borrowing-limit" className="underline underline-offset-2">Check the HELP borrowing limit</Link></section>
+          <GuideChapter section={sections[3]} index={3}><p className="leading-relaxed">You need enough available HELP balance to cover your study. Check it before you commit, especially if the course costs more than you can borrow.</p><Link href="/help-borrowing-limit" className="underline underline-offset-2">Check the HELP borrowing limit</Link></GuideChapter>
 
           {/* Section: Quick Comparison Table */}
-          <section className="space-y-4">
-            <h3 className="text-xl font-bold font-montserrat text-[#62FFDA]">The Quick Comparison</h3>
-            <div className="overflow-x-auto rounded-xl border border-white/10" tabIndex={0} role="region" aria-label="HECS-HELP and FEE-HELP comparison table">
-              <table className="w-full text-sm">
+          <GuideChapter section={sections[4]} index={4}>
+            <GuidePanel title="HECS-HELP and FEE-HELP"><div tabIndex={0} role="region" aria-label="HECS-HELP and FEE-HELP comparison table"><table>
                 <thead>
-                  <tr className="border-b border-white/10 bg-white/[0.03]">
-                    <th className="text-left px-4 py-3 font-bold font-montserrat text-[#CFCFCF]/60 text-xs uppercase tracking-wider"></th>
-                    <th className="text-left px-4 py-3 font-bold font-montserrat text-[#62FFDA] text-xs uppercase tracking-wider">HECS-HELP</th>
-                    <th className="text-left px-4 py-3 font-bold font-montserrat text-[#8B5CF6] text-xs uppercase tracking-wider">FEE-HELP</th>
+                  <tr>
+                    <th scope="col"></th>
+                    <th scope="col">HECS-HELP</th>
+                    <th scope="col">FEE-HELP</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/5">
+                <tbody>
                   {[
                     { label: 'Who it\'s for', hecs: 'Students in Commonwealth Supported Places', fee: 'Full fee-paying students (no CSP)' },
                     { label: 'Where', hecs: 'Most undergrad degrees at public unis', fee: 'Private unis, most postgrad degrees' },
@@ -89,62 +123,59 @@ export default function GuideHecsVsFeeHelp() {
                     { label: 'Indexation', hecs: 'Same', fee: 'Same' },
                   ].map((row) => (
                     <tr key={row.label}>
-                      <td className="px-4 py-3 font-bold text-white text-sm">{row.label}</td>
-                      <td className="px-4 py-3 text-[#CFCFCF] text-sm">{row.hecs}</td>
-                      <td className="px-4 py-3 text-[#CFCFCF] text-sm">{row.fee}</td>
+                      <th scope="row">{row.label}</th>
+                      <td>{row.hecs}</td>
+                      <td>{row.fee}</td>
                     </tr>
                   ))}
                 </tbody>
-              </table>
-            </div>
-          </section>
+              </table></div></GuidePanel>
+          </GuideChapter>
 
           {/* Section: Both Get Repaid the Same Way */}
-          <section className="space-y-4">
-            <h3 className="text-xl font-bold font-montserrat text-[#62FFDA]">Both Get Repaid the Same Way</h3>
-            <p className="text-[#CFCFCF] leading-relaxed">HECS-HELP helps cover your student contribution in a Commonwealth supported place. FEE-HELP helps cover eligible full-fee study. Some undergraduate FEE-HELP study has a loan fee, with exemptions.</p>
-          </section>
+          <GuideChapter section={sections[5]} index={5}>
+            <p className="leading-relaxed">HECS-HELP helps cover your student contribution in a Commonwealth supported place. FEE-HELP helps cover eligible full-fee study. Some undergraduate FEE-HELP study has a loan fee, with exemptions.</p>
+          </GuideChapter>
 
           {/* Section: The Bottom Line */}
-          <section className="space-y-4">
-            <h3 className="text-xl font-bold font-montserrat text-[#62FFDA]">The Bottom Line</h3>
-            <p className="text-[#CFCFCF] leading-relaxed">
+          <GuideChapter section={sections[6]} index={6}>
+            <p className="leading-relaxed">
               If you're weighing up a private uni vs a public uni, make sure you understand the cost difference. Going private isn't wrong, but it's a decision worth tens of thousands of dollars. Make sure the specific program offers something genuinely worth the premium, not just a nicer campus.
             </p>
-            <p className="text-[#CFCFCF] leading-relaxed">
-              <strong className="text-white">Compare the numbers yourself:</strong>{' '}
-              <a href="https://allthatsnext.com/hecs-debt-calculator" className="text-[#0081CB] hover:text-[#62FFDA] transition-colors font-bold underline underline-offset-2">
+            <p className="leading-relaxed">
+              <strong>Compare the numbers yourself:</strong>{' '}
+              <a href="https://allthatsnext.com/hecs-debt-calculator" className="transition-colors font-bold underline underline-offset-2">
                 Use the HECS Debt Calculator →
               </a>{' '}
               Use the actual balance you expect to borrow and explore how the repayment timeline changes.
             </p>
-          </section>
+          </GuideChapter>
 
           {/* Section: Sources */}
-          <section className="space-y-4">
-            <h3 className="text-xl font-bold font-montserrat text-[#62FFDA]">Where This Info Comes From</h3>
-            <ul className="list-disc list-inside text-[#CFCFCF] leading-relaxed space-y-2 pl-2">
+          <GuideChapter section={sections[7]} index={7}>
+            <ul className="list-disc list-inside leading-relaxed space-y-2 pl-2">
               <li>
-                <a href="https://www.studyassist.gov.au/financial-and-study-support/hecs-help" target="_blank" rel="noopener noreferrer" className="text-[#0081CB] hover:text-[#62FFDA] transition-colors underline underline-offset-2">
+                <a href="https://www.studyassist.gov.au/financial-and-study-support/hecs-help" target="_blank" rel="noopener noreferrer" className="transition-colors underline underline-offset-2">
                   Study Assist: HECS-HELP
                 </a>
               </li>
               <li>
-                <a href="https://www.studyassist.gov.au/financial-and-study-support/fee-help" target="_blank" rel="noopener noreferrer" className="text-[#0081CB] hover:text-[#62FFDA] transition-colors underline underline-offset-2">
+                <a href="https://www.studyassist.gov.au/financial-and-study-support/fee-help" target="_blank" rel="noopener noreferrer" className="transition-colors underline underline-offset-2">
                   Study Assist: FEE-HELP
                 </a>
               </li>
               <li>
-                <a href="https://bond.edu.au/program/bachelor-of-laws/fees" target="_blank" rel="noopener noreferrer" className="text-[#0081CB] hover:text-[#62FFDA] transition-colors underline underline-offset-2">
+                <a href="https://bond.edu.au/program/bachelor-of-laws/fees" target="_blank" rel="noopener noreferrer" className="transition-colors underline underline-offset-2">
                   Bond University: Bachelor of Laws Fees
                 </a>
               </li>
             </ul>
-            <p className="text-[#CFCFCF]/60 text-sm italic leading-relaxed">
+            <p className="text-sm italic leading-relaxed">
               This guide is for educational purposes only. It is not financial or career advice. Always check current fees with your chosen university.
             </p>
-          </section>
-        <p className="text-[#CFCFCF] leading-relaxed">Both become part of your HELP debt and use the same repayment system. Check your course fees and loan eligibility before you enrol.</p></article>
+
+        <p className="leading-relaxed">Both become part of your HELP debt and use the same repayment system. Check your course fees and loan eligibility before you enrol.</p></GuideChapter>
+        </GuideReading>
 
         <GuideRelatedGuides guides={[
           { href: '/help-borrowing-limit', title: 'The HELP Borrowing Limit 2026' },

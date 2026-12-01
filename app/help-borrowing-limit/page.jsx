@@ -1,7 +1,7 @@
 /* eslint-disable react/no-unescaped-entities */
 import GuideSchema from '../../components/help/GuideSchema';
 import GuideSiteHeader from '../../components/help/GuideSiteHeader';
-import { GuidePageFooter, GuidePageIntro, GuideRelatedGuides } from '../../components/help/GuidePageChrome';
+import { GuideChapter, GuidePageFooter, GuidePageIntro, GuideReading, GuideRelatedGuides } from '../../components/help/GuidePageChrome';
 
 export const metadata = {
   twitter: { card: 'summary_large_image', title: "HELP Loan Limit 2026 | What You Can Borrow", description: "Check what counts towards your HELP limit and how repayments can restore your available balance.", images: ['https://allthatsnext.com/hecs-debt-calculator/brand/help/hecs-loaded-social-atn-lettering-v3.png'] },
@@ -21,99 +21,121 @@ export const metadata = {
   },
 };
 
+const sections = [
+  {
+    "id": "borrowing-cap",
+    "title": "There's a Cap on How Much You Can Borrow"
+  },
+  {
+    "id": "cost-above-cap",
+    "title": "What Happens When the Degree Costs More"
+  },
+  {
+    "id": "renewable-limit",
+    "title": "Your Limit Is Renewable"
+  },
+  {
+    "id": "check-balance",
+    "title": "How to Check Your Available Balance"
+  },
+  {
+    "id": "sources",
+    "title": "Where This Info Comes From"
+  }
+];
+const readout = {
+  "label": "Standard HELP borrowing limit · 2026",
+  "value": "$129,883",
+  "note": "For most students"
+};
+
 export default function GuideBorrowingLimit() {
   return (
-    <div className="guide-article-page min-h-screen pb-20">
-      <div className="guide-article-background" aria-hidden="true" />
+    <div className="atn-guide">
 
       <GuideSchema metadata={metadata} />
-      <GuideSiteHeader />
+      <GuideSiteHeader currentGuide="/help-borrowing-limit" />
 
-      <main className="max-w-3xl mx-auto px-4 py-8 relative z-10 app-fade-in">
+      <main className="guide-main" id="main">
         <GuidePageIntro
           code="07"
-          accent="yellow"
+          readout={readout}
           title="The HELP Borrowing Limit: How Much Can You Actually Borrow?"
           summary="Learn the 2026 borrowing limits, which HELP loans count toward them, how repayments restore available balance, and what happens when course fees exceed your remaining limit."
         />
 
         {/* Article */}
-        <article className="space-y-8">
+        <GuideReading sections={sections}>
           {/* Section: There's a Cap */}
-          <section className="space-y-4">
-            <h3 className="text-xl font-bold font-montserrat text-[#62FFDA]">There's a Cap on How Much You Can Borrow</h3>
-            <p className="text-[#CFCFCF] leading-relaxed">Your HELP loan limit caps your available borrowing balance. Repayments can restore that balance, so it is not a fixed lifetime total.</p>
-            <p className="text-[#CFCFCF] leading-relaxed">In 2026, the limits are:</p>
-            <ul className="list-disc list-inside text-[#CFCFCF] leading-relaxed space-y-2 pl-2">
-              <li><strong className="text-white">$129,883</strong> for most students</li>
-              <li><strong className="text-white">$186,544</strong> for students studying medicine, dentistry, veterinary science, or certain aviation courses</li>
-            </ul>
-            <p className="text-[#CFCFCF] leading-relaxed">It includes FEE-HELP, VET loans and HECS-HELP study with a census date from 1 January 2020. Some loans and fees do not count. Check your available balance on myHELPbalance before you enrol.</p>
-          </section>
+          <GuideChapter section={sections[0]} index={0}>
+            <p className="lede leading-relaxed">Your HELP loan limit caps your available borrowing balance. Repayments can restore that balance, so it is not a fixed lifetime total.</p>
+            <p className="leading-relaxed">In 2026, the limits are:</p>
+            <div className="guide-example-note"><ul className="list-disc list-inside leading-relaxed space-y-2 pl-2">
+              <li><strong>$129,883</strong> for most students</li>
+              <li><strong>$186,544</strong> for students studying medicine, dentistry, veterinary science, or certain aviation courses</li>
+            </ul></div>
+            <p className="leading-relaxed">It includes FEE-HELP, VET loans and HECS-HELP study with a census date from 1 January 2020. Some loans and fees do not count. Check your available balance on myHELPbalance before you enrol.</p>
+          </GuideChapter>
 
           {/* Section: What Happens When the Degree Costs More */}
-          <section className="space-y-4">
-            <h3 className="text-xl font-bold font-montserrat text-[#62FFDA]">What Happens When the Degree Costs More</h3>
-            <p className="text-[#CFCFCF] leading-relaxed">
+          <GuideChapter section={sections[1]} index={1}>
+            <p className="leading-relaxed">
               Some degrees, particularly at private universities, cost more than the limit. When that happens, you need to pay the difference out of pocket during the course.
             </p>
 
-            <p className="text-[#CFCFCF] leading-relaxed">
+            <p className="leading-relaxed">
               This isn't uncommon at private institutions. If you're considering one, check the total degree cost against the current loan limit before you enrol so you know what you'll need to fund independently.
             </p>
-          </section>
+          </GuideChapter>
 
           {/* Section: Your Limit Is Renewable */}
-          <section className="space-y-4">
-            <h3 className="text-xl font-bold font-montserrat text-[#62FFDA]">Your Limit Is Renewable</h3>
-            <p className="text-[#CFCFCF] leading-relaxed">
-              One thing most people don't realise: the HELP loan limit is <strong className="text-white">renewable</strong>. When you make repayments (compulsory or voluntary) toward your HELP debt, that amount gets added back to your available balance.
+          <GuideChapter section={sections[2]} index={2}>
+            <p className="leading-relaxed">
+              One thing most people don't realise: the HELP loan limit is <strong>renewable</strong>. When you make repayments (compulsory or voluntary) toward your HELP debt, that amount gets added back to your available balance.
             </p>
-            <p className="text-[#CFCFCF] leading-relaxed">
+            <p className="leading-relaxed">
               So if you've borrowed $50,000 and repaid $10,000, your available balance goes back up to $89,883. This means if you want to study again later in life, you can re-access that borrowing capacity.
             </p>
-            <p className="text-[#CFCFCF] leading-relaxed">
+            <p className="leading-relaxed">
               This only applies to repayments made from the 2019-20 income year onward.
             </p>
-          </section>
+          </GuideChapter>
 
           {/* Section: How to Check */}
-          <section className="space-y-4">
-            <h3 className="text-xl font-bold font-montserrat text-[#62FFDA]">How to Check Your Available Balance</h3>
-            <p className="text-[#CFCFCF] leading-relaxed">
+          <GuideChapter section={sections[3]} index={3}>
+            <p className="leading-relaxed">
               You can check your current HELP loan limit and available balance through{' '}
-              <a href="https://myhelpbalance.gov.au" target="_blank" rel="noopener noreferrer" className="text-[#0081CB] hover:text-[#62FFDA] transition-colors underline underline-offset-2">
+              <a href="https://myhelpbalance.gov.au" target="_blank" rel="noopener noreferrer" className="transition-colors underline underline-offset-2">
                 myHELPbalance
               </a>
               . You'll need to log in with your myGov credentials.
             </p>
-          </section>
+          </GuideChapter>
 
           {/* Section: Sources */}
-          <section className="space-y-4">
-            <h3 className="text-xl font-bold font-montserrat text-[#62FFDA]">Where This Info Comes From</h3>
-            <ul className="list-disc list-inside text-[#CFCFCF] leading-relaxed space-y-2 pl-2">
+          <GuideChapter section={sections[4]} index={4}>
+            <ul className="list-disc list-inside leading-relaxed space-y-2 pl-2">
               <li>
-                <a href="https://www.studyassist.gov.au/financial-and-study-support/how-student-loans-work/help-loan-limit" target="_blank" rel="noopener noreferrer" className="text-[#0081CB] hover:text-[#62FFDA] transition-colors underline underline-offset-2">
+                <a href="https://www.studyassist.gov.au/financial-and-study-support/how-student-loans-work/help-loan-limit" target="_blank" rel="noopener noreferrer" className="transition-colors underline underline-offset-2">
                   Study Assist: HELP Loan Limit
                 </a>
               </li>
               <li>
-                <a href="https://myhelpbalance.gov.au" target="_blank" rel="noopener noreferrer" className="text-[#0081CB] hover:text-[#62FFDA] transition-colors underline underline-offset-2">
+                <a href="https://myhelpbalance.gov.au" target="_blank" rel="noopener noreferrer" className="transition-colors underline underline-offset-2">
                   myHELPbalance
                 </a>
               </li>
               <li>
-                <a href="https://bond.edu.au/program/bachelor-of-laws/fees" target="_blank" rel="noopener noreferrer" className="text-[#0081CB] hover:text-[#62FFDA] transition-colors underline underline-offset-2">
+                <a href="https://bond.edu.au/program/bachelor-of-laws/fees" target="_blank" rel="noopener noreferrer" className="transition-colors underline underline-offset-2">
                   Bond University: Bachelor of Laws Fees
                 </a>
               </li>
             </ul>
-            <p className="text-[#CFCFCF]/60 text-sm italic leading-relaxed">
+            <p className="text-sm italic leading-relaxed">
               This guide is for educational purposes only. Limits are indexed annually. Always check the current limit on Study Assist.
             </p>
-          </section>
-        </article>
+          </GuideChapter>
+        </GuideReading>
 
         <GuideRelatedGuides guides={[
           { href: '/hecs-help-vs-fee-help', title: 'HECS-HELP vs FEE-HELP' },

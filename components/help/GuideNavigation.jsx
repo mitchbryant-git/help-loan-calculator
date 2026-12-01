@@ -26,14 +26,24 @@ export default function GuideNavigation() {
         <p>Useful reading before your next decision.</p>
       </div>
 
+      <GuideKeys />
+    </section>
+  );
+}
+
+export function GuideKeys({ paths }) {
+  const selected = paths ? paths.map(path => guides.find(guide => guide.href === path)).filter(Boolean) : guides;
+  return (
       <div className="precision-guide-grid">
-        {guides.map((guide, index) => {
+        {selected.map((guide) => {
+          const index = guides.indexOf(guide);
           const Icon = guideIcons[index];
           return (
           <Link
             key={guide.href}
             href={guide.href}
             className="precision-guide-key"
+            data-tone={guideAccents[index].match(/precision-(\w+)/)[1]}
             style={{ '--card-accent': guideAccents[index % guideAccents.length] }}
           >
             <span className="precision-guide-cap">
@@ -46,6 +56,5 @@ export default function GuideNavigation() {
           );
         })}
       </div>
-    </section>
   );
 }
