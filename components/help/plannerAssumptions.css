@@ -1,0 +1,32 @@
+/* Reserve the same help and readout tracks in every assumption row. */
+.hecs-precision .planner-setup .precision-assumption {
+  grid-template-columns: 26px minmax(88px, 1.1fr) minmax(65px, 1fr) 60px;
+}
+.hecs-precision .planner-setup .planner-assumption-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 25px;
+  align-items: center;
+  column-gap: 3px;
+}
+.hecs-precision .planner-setup .precision-assumption output {
+  text-align: center;
+}
+
+@media (max-width: 1160px) {
+  .hecs-precision .planner-setup .precision-assumption {
+    grid-template-columns: 26px minmax(0, 1fr) 60px;
+  }
+  .hecs-precision .planner-setup .planner-assumption-heading {
+    grid-column: 2 / -1;
+    inline-size: min(100%, 205px);
+  }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  .hecs-precision .planner-setup .precision-assumption {
+    grid-template-columns: 26px minmax(100px, 1fr) minmax(90px, 1.5fr) 60px;
+  }
+  .hecs-precision .planner-setup .planner-assumption-heading {
+    grid-column: auto;
+    inline-size: auto;
+  }
+}

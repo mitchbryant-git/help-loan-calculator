@@ -6,16 +6,7 @@ import { ArrowRight, BookOpen, Calculator, CircleHelp, Home, Menu, Shield, X } f
 import HowToUseModal from './HowToUseModal';
 import { GuideLogo, GuideStripes } from './GuideIdentity';
 
-const guideLinks = [
-  ['/hecs-repayment-thresholds-2026-27', 'HECS repayment thresholds', 'blue'],
-  ['/why-hecs-repayment-thresholds-rise', 'Why repayment thresholds rise', 'yellow'],
-  ['/hecs-indexation-2026', 'HECS indexation in 2026', 'mint'],
-  ['/how-hecs-indexation-works', 'How HELP indexation works', 'yellow'],
-  ['/hecs-debt-and-home-loans', 'HELP debt and home loans', 'pink'],
-  ['/real-cost-of-starting-uni-before-youre-ready', 'The real cost of starting uni early', 'mint'],
-  ['/hecs-help-vs-fee-help', 'HECS-HELP vs FEE-HELP', 'yellow'],
-  ['/help-borrowing-limit', 'The HELP borrowing limit', 'pink'],
-];
+import { hecsGuides } from './hecs-guide-catalog.mjs';
 
 function MenuKey({ href, icon: Icon, tone, children, onClick }) {
   const contents = <><span className={`nav-icon tone-${tone}`}><Icon aria-hidden="true" /></span><span>{children}</span><ArrowRight aria-hidden="true" /></>;
@@ -64,7 +55,7 @@ export default function GuideSiteHeader({ currentGuide }) {
           <h3>Calculator</h3>
           <MenuKey href="/#calculator" icon={Calculator} tone="mint" onClick={closeMenu}>Open calculator</MenuKey>
           <h3>Guides</h3>
-          {guideLinks.map(([href, title, tone]) => (
+          {hecsGuides.map(({ href, title, tone }) => (
             <MenuKey key={href} href={href} icon={BookOpen} tone={tone} onClick={closeMenu}>
               <span aria-current={href === currentGuide ? 'page' : undefined}>{title}</span>
             </MenuKey>

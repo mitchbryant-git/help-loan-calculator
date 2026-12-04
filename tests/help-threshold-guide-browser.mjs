@@ -46,7 +46,8 @@ try {
  const cards=await page.$$eval('#guides .precision-guide-key',ls=>ls.map(l=>[l.pathname,l.dataset.tone]));
  assert.equal(cards.length,8);
  assert.match(cards[0][0],/hecs-repayment-thresholds-2026-27$/);
- assert.deepEqual(cards[1],['/hecs-debt-calculator'+slug,'yellow']);
+ assert.deepEqual(cards[1],['/hecs-debt-calculator'+slug,'mint']);
+ assert.deepEqual(cards.map(card=>card[1]),['blue','mint','pink','yellow','blue','mint','pink','yellow']);
  const code=await page.$eval('#hecs-site-menu a[href$="why-hecs-repayment-thresholds-rise"] .hecs-menu__icon',e=>e.textContent);
  assert.equal(code,'08');
  assert.deepEqual(await page.$$eval('#hecs-site-menu .hecs-menu__key .hecs-menu__icon',els=>els.map(e=>e.textContent).filter(v=>/^\d\d$/.test(v))),['01','08','02','03','04','05','06','07']);
@@ -60,6 +61,6 @@ try {
   assert.ok(await page.$('article a[href$="why-hecs-repayment-thresholds-rise"]'));
  }
  assert.deepEqual(faults,[]);
- console.log('PASS: 390/768/1440 actual guide, approved figures, article metadata and contents, yellow 08, unchanged 01–07, calculator assumptions, six source links and contextual navigation.');
+ console.log('PASS: 390/768/1440 actual guide, approved figures, article metadata and contents, mint 08, unchanged 01–07, calculator assumptions, six source links and contextual navigation.');
  console.log(output);
 }finally{await browser.close()}

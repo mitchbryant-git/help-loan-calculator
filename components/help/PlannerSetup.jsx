@@ -2,6 +2,7 @@ import { PrecisionHeading } from './PrecisionHousing';
 import { financialYearSuffix } from './financialYear';
 import { ChartNoAxesColumnIncreasing, Layers, SlidersHorizontal, TrendingUp } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
+import './plannerAssumptions.css';
 
 function InfoHint({ text, label }) {
   const [isOpen, setIsOpen] = useState(false);

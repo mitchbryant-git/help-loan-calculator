@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Calculator } from 'lucide-react';
 import { GuideBook, GuideBrief, GuideContentsIcon, GuideDataIcon, GuideExampleIcon, GuideLogo, GuideStripes } from './GuideIdentity';
 import GuideContents from './GuideContents';
+import { hecsGuides } from './hecs-guide-catalog.mjs';
 import { GuideKeys } from './GuideNavigation';
 import '../../app/hecs-precision.css';
 import '../../app/hecs-guide-rollout.css';
@@ -21,13 +22,14 @@ function Face() {
 }
 
 export function GuidePageIntro({ code, title, summary, updated, readout }) {
+  const tone = hecsGuides.find((guide) => guide.code === code)?.tone ?? 'blue';
   return (
     <>
       <div className="bread">
         <Link href="/"><ArrowLeft aria-hidden="true" /> Back to calculator</Link>
         <span>HELP guide <i className="bread-dot" aria-hidden="true" /> {updated ? `Updated ${updated}` : '2026 edition'}</span>
       </div>
-      <section className="guide-hero shell" aria-labelledby="guide-title" style={{ '--accent': 'var(--blue)' }}>
+      <section className="guide-hero shell" aria-labelledby="guide-title" data-tone={tone}>
         <Face />
         <div className="hero-face">
           <div className="guide-top">
@@ -65,7 +67,7 @@ export function GuideReading({ sections, children }) {
   return (
     <div className="reading-layout">
       <aside className="rail">
-        <div className="rail-panel shell" style={{ '--accent': 'var(--blue)' }}>
+        <div className="rail-panel shell" data-guide-tint="">
           <Face />
           <div className="rail-head"><span className="mini-recess"><GuideContentsIcon /></span><h2>In this guide</h2><GuideStripes /></div>
           <GuideContents sections={sections} />

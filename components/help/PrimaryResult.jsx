@@ -1,19 +1,20 @@
-import { Info, Target } from 'lucide-react';
+import { Target } from 'lucide-react';
 import { formatCurrency } from '../../lib/hecsRates';
 import { formatFinancialYear } from './financialYear';
 import { PrecisionHeading } from './PrecisionHousing';
+import './payoff-summary.css';
 
 const preciseCurrency = new Intl.NumberFormat('en-AU', { style: 'currency', currency: 'AUD' });
 const cents = (value) => preciseCurrency.format(value);
 
-function FirstYearInsight({ row, wageGrowth, thresholdGrowth, clears, firstYearOnly }) {
+function FirstYearDetail({ row, wageGrowth, thresholdGrowth, clears, firstYearOnly }) {
   const change = row.endBalance - row.startBalance;
   const grows = change > 0.005;
   const falls = change < -0.005;
   const thresholdsMatch = Math.abs(Number(wageGrowth) - Number(thresholdGrowth)) < 0.05;
   let explanation;
   if (grows && row.isBreak) {
-    explanation = 'This financial year is part of a career break. Modelled repayment income is zero, and indexation added more than you repaid.';
+    explanation = 'This year is part of a career break. Modelled repayment income is zero, and indexation added more than you repaid.';
   } else if (grows && row.taxableIncome <= row.thresholds.lower) {
     explanation = 'Your first-year repayment income is at or below the threshold, so there is no compulsory repayment. Indexation added more than you repaid.';
   } else if (grows) {
@@ -25,22 +26,29 @@ function FirstYearInsight({ row, wageGrowth, thresholdGrowth, clears, firstYearO
   } else {
     explanation = 'Your balance stays about the same in the first financial year.';
   }
+
   return (
-    <aside className="precision-threshold-insight" aria-label="Why this result happens">
-      <h3><span className="precision-insight-icon"><Info size={13} aria-hidden="true" /></span>{grows ? 'Why your debt grows' : 'How your repayments stack up'}</h3>
-      <p>{explanation}{grows && thresholdsMatch ? ' With the same income and future threshold growth rates, the gap stays roughly the same in relative terms unless your income changes separately.' : ''}{grows || falls ? ' Your debt ' + (grows ? 'increases' : 'decreases') + ' by ' + cents(Math.abs(change)) + ' that year.' : ''}{grows && !clears ? ' Under these settings, your debt does not clear within 50 years.' : ''}</p>
-      <dl className="precision-insight-figures" aria-label="First financial year">
-        <div><dt>First-year compulsory repayment</dt><dd>{cents(row.compulsory)}</dd></div>
-        <div className="precision-insight-indexation"><dt>First-year indexation</dt><dd>{cents(row.indexation)}</dd></div>
-        {row.voluntary > 0 ? <div><dt>First-year voluntary repayment</dt><dd>{cents(row.voluntary)}</dd></div> : null}
+    <details className="payoff-detail">
+      <summary>How this result was calculated</summary>
+      <p>{explanation}{grows && thresholdsMatch ? ' With the same income and future threshold growth rates, the gap stays roughly the same in relative terms unless your income changes separately.' : ''}</p>
+      <dl aria-label="First financial year">
+        <div><dt>Starting balance</dt><dd>{cents(row.startBalance)}</dd></div>
+        <div><dt>Repayment income</dt><dd>{cents(row.taxableIncome)}</dd></div>
+        <div><dt>Minimum repayment threshold ({row.thresholds.status === 'published' ? 'published' : 'estimated'})</dt><dd>{formatCurrency(row.thresholds.lower)}</dd></div>
+        <div><dt>Compulsory repayment</dt><dd>{cents(row.compulsory)}</dd></div>
+        {row.voluntary > 0 ? <div><dt>Voluntary repayment</dt><dd>{cents(row.voluntary)}</dd></div> : null}
+        <div><dt>Indexation added</dt><dd>{cents(row.indexation)}</dd></div>
+        <div><dt>{grows ? 'Debt increased by' : falls ? 'Debt decreased by' : 'Change in debt'}</dt><dd>{cents(Math.abs(change))}</dd></div>
+        <div><dt>Closing balance</dt><dd>{cents(row.endBalance)}</dd></div>
       </dl>
-      <details className="precision-insight-details">
-        <summary>How repayment thresholds work</summary>
-        <p>For your first financial year, compulsory repayments start above <strong>{formatCurrency(row.thresholds.lower)}</strong> ({row.thresholds.status === 'published' ? 'published' : 'estimated'}). Your income and the threshold may grow at different rates. Repayments are based on your repayment income, not simply on your salary.</p>
-        <p>Future thresholds use your selected <strong>{thresholdGrowth}%</strong> assumption. <a href="#method-title">See assumptions and sources.</a></p>
-      </details>
-    </aside>
+      <p>Future thresholds use your selected <strong>{thresholdGrowth}%</strong> assumption. <a href="#method-title">See assumptions and sources.</a></p>
+    </details>
   );
+}
+
+function CostFigure({ label, value }) {
+  const formatted = formatCurrency(value);
+  return <div><dt>{label}</dt><dd data-long-value={formatted.length >= 8 ? '' : undefined} style={{ '--payoff-value-length': formatted.length }}>{formatted}</dd></div>;
 }
 
 export default function PrimaryResult({
@@ -62,9 +70,9 @@ export default function PrimaryResult({
         {shareNotice ? <p className="precision-estimate-note" role="status">{shareNotice}</p> : null}
         {projectionModel === 'legacy' ? <p className="precision-estimate-note">Reference only: this shared plan uses the previous model, with HELP thresholds frozen at 2026-27. Recalculate before relying on or resharing the result. <button type="button" onClick={onUpgradeLegacy} className="font-bold underline">Recalculate with updated rules</button></p> : null}
         {resultError ? <p className="precision-estimate-note" role="alert">Projection not available. {resultError}</p> : <>
-        <div className={horizon ? 'precision-result-grid precision-result-grid--horizon' : 'precision-result-grid'}>
+        <div className="precision-result-grid">
           <div className="precision-duration"><p>{isDebtFree ? 'Loan paid off in' : horizon ? 'Not paid off within' : 'Projected duration'}</p>
-            <strong>{isDebtFree ? `${years} ${years === 1 ? 'year' : 'years'}` : horizon ? '50 years' : 'No debt'}</strong>
+            <strong>{isDebtFree ? years + (years === 1 ? ' year' : ' years') : horizon ? '50 years' : 'No debt'}</strong>
           </div>
           {isDebtFree ? (
             <div className="precision-estimated-fy">
@@ -72,38 +80,32 @@ export default function PrimaryResult({
               <strong>{formatFinancialYear(finalYear)}</strong>
               {finalAge ? <span>at about age <b>{finalAge}</b>.</span> : null}
             </div>
-          ) : (
-            horizon ? <div className="precision-estimated-fy precision-result-limit">
-              <span>Last financial year modelled</span>
-              <strong>{formatFinancialYear(finalYear)}</strong>
-              {finalAge ? <span>Age <b>{finalAge}</b> (not a payoff date).</span> : null}
-            </div> : <p className="precision-estimated-fy precision-result-limit">There is no balance to project.</p>
-          )}
+          ) : horizon ? (
+            <div className="precision-estimated-fy precision-result-limit payoff-horizon-balance">
+              <span>Estimated debt still owing</span>
+              <strong>{formatCurrency(remainingBalance)}</strong>
+              <span>at the end of FY <b>{formatFinancialYear(finalYear)}</b>.</span>
+            </div>
+          ) : <p className="precision-estimated-fy precision-result-limit">There is no balance to project.</p>}
           <dl className="precision-cost-readout">
-            <div><dt>Total repaid</dt><dd>{formatCurrency(totalPaid)}</dd></div>
-            <div><dt>Indexation</dt><dd>{formatCurrency(totalIndexation)}</dd></div>
+            <CostFigure label="Total repaid" value={totalPaid} />
+            <CostFigure label="Indexation" value={totalIndexation} />
           </dl>
         </div>
-        {horizon ? (
-          <div className="precision-remaining-panel">
-            <span>Estimated debt still owing</span><strong>{formatCurrency(remainingBalance)}</strong>
-            <small>Future dollars at the end of the 50-year projection</small>
-          </div>
-        ) : null}
         {showSplit ? (
           <div className="precision-split">
             <div className="precision-split-track" aria-hidden="true">
-              <span style={{ width: `${startingShare}%` }} /><span style={{ width: `${100 - startingShare}%` }} />
+              <span style={{ width: startingShare + '%' }} /><span style={{ width: (100 - startingShare) + '%' }} />
             </div>
             <div className="precision-split-labels"><span>Starting debt <b>{formatCurrency(debt)}</b></span><span>Indexation <b>{formatCurrency(totalIndexation)}</b></span></div>
           </div>
         ) : null}
         {isDebtFree ? <p className="precision-result-helper">Change an assumption or life event to see how the path moves.</p> : null}
+        <p className="precision-estimate-note">Estimate only. Actual repayment income and future government settings may differ.</p>
         {projectionModel === 'indexed' && firstRow?.thresholds ? (
-          <FirstYearInsight row={firstRow} wageGrowth={wageGrowth} thresholdGrowth={thresholdGrowth}
+          <FirstYearDetail row={firstRow} wageGrowth={wageGrowth} thresholdGrowth={thresholdGrowth}
             clears={isDebtFree} firstYearOnly={years === 1} />
         ) : null}
-        <p className="precision-estimate-note">Planning estimate only. Future thresholds, debt indexation and repayment income may differ.</p>
         </>}
       </div>
     </section>

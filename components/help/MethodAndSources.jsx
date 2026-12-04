@@ -1,4 +1,5 @@
 import { PrecisionHeading } from './PrecisionHousing';
+import './methodChamfers.css';
 import { ChartLine, ExternalLink, FileCheck2, Flag, ShieldCheck, SlidersHorizontal } from 'lucide-react';
 
 import {
@@ -95,7 +96,7 @@ export default function MethodAndSources({ indexationRate, wageGrowth, threshold
           </ol>
         </div>
 
-        <aside className="rounded-3xl bg-[var(--mb-readout)] p-5 text-white sm:p-6" aria-label="Model assumptions">
+        <aside className="precision-method-assumptions p-5 text-white sm:p-6" aria-label="Model assumptions">
           <div className="flex items-center gap-2 text-[var(--mb-yellow)]">
             <ShieldCheck size={18} aria-hidden="true" />
             <h3 className="font-impact text-[10px] uppercase tracking-[0.12em]">Important assumptions</h3>

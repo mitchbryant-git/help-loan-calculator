@@ -1,0 +1,56 @@
+/* Keep both full rows of eight guides aligned; related groups retain their own count. */
+.precision-guide-grid.precision-guide-grid--uniform,
+.atn-guide .related .precision-guide-grid.precision-guide-grid--uniform {
+  grid-template-columns:repeat(var(--guide-column-count,4),minmax(0,1fr));
+  grid-auto-rows:1fr;
+}
+
+.precision-guide-grid.precision-guide-grid--uniform > a.precision-guide-key,
+.atn-guide .related .precision-guide-grid.precision-guide-grid--uniform > a.precision-guide-key,
+.atn-guide .related .precision-guide-grid.precision-guide-grid--uniform:has(> :nth-child(3):last-child) > a.precision-guide-key {
+  grid-column:auto;
+  min-width:0;
+}
+
+.precision-guide-grid.precision-guide-grid--uniform > a.precision-guide-key:not([data-tone="blue"]) .precision-guide-cap {
+  color:#111411;
+}
+.precision-guide-grid.precision-guide-grid--uniform > a.precision-guide-key[data-tone="blue"] .precision-guide-cap {
+  color:#fff;
+}
+
+.atn-guide:has(.guide-hero[data-tone="blue"]) { --guide-face:var(--blue);--guide-face-ink:#fff; }
+.atn-guide:has(.guide-hero[data-tone="mint"]) { --guide-face:var(--mint);--guide-face-ink:var(--ink); }
+.atn-guide:has(.guide-hero[data-tone="pink"]) { --guide-face:var(--pink);--guide-face-ink:var(--ink); }
+.atn-guide:has(.guide-hero[data-tone="yellow"]) { --guide-face:var(--yellow);--guide-face-ink:var(--ink); }
+
+.atn-guide .guide-hero[data-tone],
+.atn-guide .rail-panel.shell[data-guide-tint] {
+  --face:var(--guide-face,var(--blue));
+  --accent:var(--guide-face,var(--blue));
+}
+.atn-guide .guide-hero[data-tone] .hero-face,
+.atn-guide .guide-hero[data-tone] .hero-face .guide-kicker,
+.atn-guide .rail-panel[data-guide-tint] .rail-head {
+  color:var(--guide-face-ink,#fff);
+}
+
+/* Use the same hue in icon and display details, adjusted for each surface. */
+.atn-guide .guide-hero[data-tone] .brief-icon {
+  color:var(--guide-face,var(--blue));
+  color:color-mix(in srgb,var(--guide-face,var(--blue)) 54%,var(--ink));
+}
+.atn-guide .guide-hero[data-tone] .threshold-readout strong { color:var(--guide-face,var(--mint)); }
+.atn-guide .guide-hero[data-tone] .readout-foot i { background:var(--guide-face,var(--mint)); }
+.atn-guide .guide-hero[data-tone="blue"] .threshold-readout strong { color:#66a5ed; }
+.atn-guide .guide-hero[data-tone="blue"] .readout-foot i { background:#66a5ed; }
+
+@media (max-width:900px) {
+  .precision-guide-grid.precision-guide-grid--uniform,
+  .atn-guide .related .precision-guide-grid.precision-guide-grid--uniform {
+    grid-template-columns:repeat(var(--guide-narrow-column-count,2),minmax(0,1fr));
+  }
+}
+@media (max-width:639px) {
+  .precision-guide-grid.precision-guide-grid--uniform .precision-guide-cap .precision-stripes { display:none; }
+}

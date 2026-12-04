@@ -1,0 +1,35 @@
+/* A compact disclosure; the payoff housing and primary result grid keep their original geometry. */
+.primary-result .payoff-detail {
+  margin: 5px 0 2px;
+  color: #234b45;
+  font-size: 11px;
+  line-height: 1.4;
+}
+.primary-result .payoff-detail summary {
+  width: fit-content;
+  min-height: 24px;
+  padding: 4px 0;
+  cursor: pointer;
+  color: var(--mb-ink);
+  font-weight: 750;
+}
+.primary-result .payoff-detail p { margin: 4px 0 6px; }
+.primary-result .payoff-detail dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 14px;
+  margin: 0 0 6px;
+}
+.primary-result .payoff-detail dd { color: var(--mb-ink); font-weight: 750; }
+.primary-result .payoff-detail a { text-decoration: underline; }
+.primary-result .payoff-horizon-balance strong { white-space: nowrap; }
+.primary-result .precision-cost-readout > div { container-type: inline-size; }
+.primary-result .precision-cost-readout dd[data-long-value] {
+  font-size: clamp(13px, min(2.2vw, calc(141cqi / var(--payoff-value-length))), 38px);
+  white-space: nowrap;
+}
+@media (max-width: 639px) {
+  .primary-result .precision-cost-readout dd[data-long-value] {
+    font-size: clamp(13px, min(6.7vw, calc(141cqi / var(--payoff-value-length))), 32px);
+  }
+}
