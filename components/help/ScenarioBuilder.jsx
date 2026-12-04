@@ -180,12 +180,17 @@ export default function ScenarioBuilder({
   careerBreak,
   reduction,
   incomeChange,
+  reductionIncome,
   incomeConflict,
   onResolveIncomeConflict,
   onCancelIncomeConflict,
   incomeError,
 }) {
   const [incomeMode, setIncomeMode] = useState('percent');
+  const [reductionMode, setReductionMode] = useState('percent');
+  const reductionFixed = reductionMode === 'amount';
+  const reductionNoteId = useId();
+  const reductionBreakNoteId = useId();
   const [lastIncomePanel, setLastIncomePanel] = useState('promotion');
   const incomeNoteId = useId();
   const careerNoteId = useId();
@@ -248,7 +253,7 @@ export default function ScenarioBuilder({
           {incomeChange ? (
             <ItemList items={incomeChange.items}
               renderItem={(item) => formatCurrency(item.income) + ' income from ' + formatFinancialYear(item.year)}
-              onRemove={incomeChange.remove} />
+              onRemove={index => incomeChange.remove(incomeChange.items[index])} />
           ) : null}
         </ScenarioPanel>
 
@@ -261,15 +266,41 @@ export default function ScenarioBuilder({
           <ItemList items={careerBreak.items} renderItem={(item) => `${item.duration} ${Number(item.duration) === 1 ? 'year' : 'years'} from ${formatFinancialYear(item.startYear)}`} onRemove={careerBreak.remove} />
         </ScenarioPanel>
 
-        <ScenarioPanel kind="reduction" count={reduction.items.length}>
-          <div className="precision-event-form">
-            <CompactField label="Financial year" fiscal value={reduction.temp.year} onChange={(year) => reduction.setTemp({ ...reduction.temp, year })}  />
-            <CompactField label="Decrease" value={reduction.temp.percent} onChange={(percent) => reduction.setTemp({ ...reduction.temp, percent })} suffix="%" />
-            <AddButton onClick={() => { setLastIncomePanel('reduction'); reduction.add(); }} />
-          </div>
-          {duringBreak(reduction.temp.year) ? <p className="precision-income-note">During a career break, repayment income stays at $0. This changes the income your projection resumes after the break.</p> : null}
+        <ScenarioPanel kind="reduction" count={reduction.items.length + reductionIncome.items.length}>
+          <form onSubmit={(event) => { event.preventDefault(); setLastIncomePanel('reduction'); if (reductionFixed) reductionIncome.add(); else reduction.add(); }}>
+            <div className="precision-income-mode" role="group" aria-label="Pay reduction method">
+              <button type="button" aria-pressed={!reductionFixed} onClick={() => setReductionMode('percent')}>Decrease by %</button>
+              <button type="button" aria-pressed={reductionFixed} onClick={() => setReductionMode('amount')}>Set new income</button>
+            </div>
+            <p className="precision-income-note" id={reductionNoteId}>
+              {reductionFixed
+                ? 'Enter the income you expect to earn in that financial year. Annual income growth continues from this amount.'
+                : 'Decrease the projected income for this financial year.'}
+            </p>
+            {duringBreak(reduction.temp.year) ? (
+              <p className="precision-income-note" id={reductionBreakNoteId}>
+                During a career break, repayment income stays at $0. This changes the income your projection resumes after the break.
+              </p>
+            ) : null}
+            <div className="precision-event-form">
+              <CompactField label="Financial year" fiscal value={reduction.temp.year} onChange={(year) => reduction.setTemp({ ...reduction.temp, year })} />
+              {reductionFixed ? (
+                <CompactField label="New annual repayment income" money value={reductionIncome.temp.income}
+                  describedBy={duringBreak(reduction.temp.year) ? reductionNoteId + ' ' + reductionBreakNoteId : reductionNoteId}
+                  onChange={(income) => reductionIncome.setTemp({ ...reductionIncome.temp, income })} />
+              ) : (
+                <CompactField label="Decrease" value={reduction.temp.percent} suffix="%"
+                  describedBy={duringBreak(reduction.temp.year) ? reductionNoteId + ' ' + reductionBreakNoteId : reductionNoteId}
+                  onChange={(percent) => reduction.setTemp({ ...reduction.temp, percent })} />
+              )}
+              <AddButton type="submit">{reductionFixed ? 'Add income change' : 'Add event'}</AddButton>
+            </div>
+          </form>
           {incomeError && lastIncomePanel === 'reduction' ? <p role="alert" className="precision-income-note">{incomeError}</p> : null}
           <ItemList items={reduction.items} renderItem={(item) => `-${item.percent}% income in ${formatFinancialYear(item.year)}`} onRemove={reduction.remove} />
+          <ItemList items={reductionIncome.items}
+            renderItem={(item) => formatCurrency(item.income) + ' income from ' + formatFinancialYear(item.year)}
+            onRemove={index => reductionIncome.remove(reductionIncome.items[index])} />
         </ScenarioPanel>
         <p className="precision-events-note">Your original path remains available for comparison.</p>
         <a className="precision-see-impact" href="#repayment-timeline">See the impact <span aria-hidden="true">→</span></a>

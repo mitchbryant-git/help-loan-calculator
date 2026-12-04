@@ -38,6 +38,7 @@ const ShareIcon = ({ size = 18, color = 'currentColor' }) => (
   </svg>
 );
 
+const DEFAULT_STARTING_INCOME = 85000;
 const incomeKeys = { promotion: 'promotions', reduction: 'reductions', incomeChange: 'incomeChanges' };
 
 function resolveIncomeYear(draft, year, keep, proposed) {
@@ -54,7 +55,7 @@ function resolveIncomeYear(draft, year, keep, proposed) {
 export default function App() {
   const [inputs, setInputs] = useState({
     startingDebt: 50000,
-    startingIncome: 70000,
+    startingIncome: DEFAULT_STARTING_INCOME,
     indexationRate: CURRENT_INDEXATION_RATE,
     wageGrowth: DEFAULT_WAGE_GROWTH,
     thresholdGrowth: DEFAULT_THRESHOLD_GROWTH_ASSUMPTION,
@@ -68,6 +69,7 @@ export default function App() {
   const [tempIncome, setTempIncome] = useState({ year: 2028, income: 100000 });
   const [tempBreak, setTempBreak] = useState({ startYear: 2029, duration: 1 });
   const [tempReduction, setTempReduction] = useState({ year: 2031, percent: 20 });
+  const [tempReductionIncome, setTempReductionIncome] = useState({ year: 2031, income: 65000 });
 
   const [promotions, setPromotions] = useState([]);
   const [incomeChanges, setIncomeChanges] = useState([]);
@@ -96,6 +98,7 @@ export default function App() {
     setTempIncome(prev => ({ ...prev, year: inputs.firstYear + 2 }));
     setTempBreak(prev => ({ ...prev, startYear: inputs.firstYear + 3 }));
     setTempReduction(prev => ({ ...prev, year: inputs.firstYear + 5 }));
+    setTempReductionIncome(prev => ({ ...prev, year: inputs.firstYear + 5 }));
   }, [inputs.firstYear]);
 
   // Shared plans use the URL fragment so calculator figures are not included in
@@ -118,7 +121,7 @@ export default function App() {
       return;
     }
     if (params.has('d')) overrides.startingDebt   = safe(params.get('d'), 50000, 0, 500000);
-    if (params.has('i')) overrides.startingIncome  = safe(params.get('i'), 70000, 0, 500000);
+    if (params.has('i')) overrides.startingIncome  = safe(params.get('i'), DEFAULT_STARTING_INCOME, 0, 500000);
     if (params.has('g')) overrides.wageGrowth      = safe(params.get('g'), DEFAULT_WAGE_GROWTH,   0, 10);
     if (params.has('x')) overrides.indexationRate  = safe(params.get('x'), CURRENT_INDEXATION_RATE,   0, 10);
     if (params.has('y')) overrides.firstYear       = Math.trunc(safe(params.get('y'), 2026, overrides.projectionModel === 'indexed' ? FIRST_MARGINAL_FY : 2020, 2100));
@@ -218,7 +221,7 @@ export default function App() {
     setVoluntaryError('');
     setInputs({
       startingDebt: 50000,
-      startingIncome: 70000,
+      startingIncome: DEFAULT_STARTING_INCOME,
       indexationRate: CURRENT_INDEXATION_RATE,
       wageGrowth: DEFAULT_WAGE_GROWTH,
       thresholdGrowth: DEFAULT_THRESHOLD_GROWTH_ASSUMPTION,
@@ -241,6 +244,7 @@ export default function App() {
     setTempPromo({ year: 2028, percent: 20 });
     setTempBreak({ startYear: 2029, duration: 1 });
     setTempReduction({ year: 2031, percent: 20 });
+    setTempReductionIncome({ year: 2031, income: 65000 });
   };
 
   const readIncome = () => ({ promotions, reductions, incomeChanges });
@@ -250,17 +254,18 @@ export default function App() {
     setIncomeChanges(draft.incomeChanges);
   };
 
-  const advanceIncomeForm = (kind, year) => {
+  const advanceIncomeForm = (kind, year, source) => {
     const next = Math.min(Number(inputs.firstYear) + 49, year + 1);
-    if (kind === 'promotion' || kind === 'incomeChange') {
+    if (kind === 'promotion' || (kind === 'incomeChange' && source !== 'reduction')) {
       setTempPromo(current => ({ ...current, year: next }));
       setTempIncome(current => ({ ...current, year: next }));
     } else {
       setTempReduction(current => ({ ...current, year: next }));
+      setTempReductionIncome(current => ({ ...current, year: next }));
     }
   };
 
-  const addIncome = (kind, raw) => {
+  const addIncome = (kind, raw, source) => {
     if (isLegacy) {
       setIncomeError('Recalculate with the updated model before adding an income change.');
       return;
@@ -280,7 +285,7 @@ export default function App() {
     }
     setIncomeError('');
     const draft = readIncome();
-    const proposed = { kind, event: {year, [amountKey]: value} };
+    const proposed = { kind, event: {year, [amountKey]: value, ...(source === 'reduction' ? { source } : {})} };
     const key = incomeKeys[kind];
     const candidate = { ...draft, [key]: [...draft[key], proposed.event] };
     const conflict = findIncomeConflicts(candidate).find(item => item.year === year);
@@ -294,7 +299,7 @@ export default function App() {
       return;
     }
     writeIncome(candidate);
-    advanceIncomeForm(kind, year);
+    advanceIncomeForm(kind, year, source);
   };
 
   const finishLegacyUpgrade = () => {
@@ -331,7 +336,7 @@ export default function App() {
       }
       finishLegacyUpgrade();
     } else if (choice === 'proposed') {
-      advanceIncomeForm(proposed.kind, year);
+      advanceIncomeForm(proposed.kind, year, proposed.event.source);
     }
     writeIncome(next);
     setIncomeConflict(null);
@@ -465,7 +470,7 @@ export default function App() {
                 remove: index => removeIncome('promotion', index),
               }}
               incomeChange={{
-                items: incomeChanges,
+                items: incomeChanges.filter(event => event.source !== 'reduction'),
                 temp: tempIncome,
                 setTemp: value => {
                   setIncomeError('');
@@ -473,7 +478,7 @@ export default function App() {
                   setTempPromo(current => ({ ...current, year: value.year }));
                 },
                 add: () => addIncome('incomeChange', tempIncome),
-                remove: index => removeIncome('incomeChange', index),
+                remove: item => removeIncome('incomeChange', incomeChanges.indexOf(item)),
               }}
               incomeConflict={incomeConflict}
               onResolveIncomeConflict={resolveIncomeConflict}
@@ -494,9 +499,20 @@ export default function App() {
               reduction={{
                 items: reductions,
                 temp: tempReduction,
-                setTemp: value => { setIncomeError(''); setTempReduction(value); },
+                setTemp: value => {
+                  setIncomeError('');
+                  setTempReduction(value);
+                  setTempReductionIncome(current => ({ ...current, year: value.year }));
+                },
                 add: () => addIncome('reduction', tempReduction),
                 remove: index => removeIncome('reduction', index),
+              }}
+              reductionIncome={{
+                items: incomeChanges.filter(event => event.source === 'reduction'),
+                temp: tempReductionIncome,
+                setTemp: value => { setIncomeError(''); setTempReductionIncome(value); },
+                add: () => addIncome('incomeChange', tempReductionIncome, 'reduction'),
+                remove: item => removeIncome('incomeChange', incomeChanges.indexOf(item)),
               }}
             />
 

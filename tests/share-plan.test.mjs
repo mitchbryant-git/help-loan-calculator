@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildShareUrl, getSharedPlanParams } from '../lib/help/share-plan.mjs';
+import { buildShareUrl, getSharedEvents, getSharedPlanParams } from '../lib/help/share-plan.mjs';
 
 const inputs = {
   startingDebt: 54321,
@@ -47,4 +47,12 @@ test('legacy query-string plans remain readable', () => {
 
 test('ordinary page fragments do not look like shared plans', () => {
   assert.equal(getSharedPlanParams({ hash: '#calculator', search: '' }), null);
+});
+
+test('fixed pay reduction keeps its panel through sharing without a different projection event', () => {
+  const indexed = {...inputs,projectionModel:'indexed',thresholdGrowth:3.1};
+  const current = [{year:2027,income:62000,source:'reduction'},{year:2028,income:120000}];
+  const params = getSharedPlanParams(new URL(buildShareUrl(indexed,{...emptyEvents,incomeChanges:current})));
+  assert.deepEqual(getSharedEvents(params).events.incomeChanges,current);
+  assert.equal(getSharedEvents(params).invalid,0);
 });

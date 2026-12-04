@@ -53,7 +53,7 @@ try {
     await page.keyboard.press('Backspace');
     await page.keyboard.type(String(value));
   };
-  const waitPanel = (sel, s) => page.waitForFunction((q, t) => document.querySelector(q)?.textContent.includes(t), {timeout: 7000}, sel, s).catch(async error => { throw new Error('Expected ' + s + ' inside ' + sel + '; got ' + (await page.evaluate(q => document.querySelector(q)?.textContent, sel)), { cause: error }); });
+  const waitPanel = (sel, s) => page.waitForFunction((q, t) => document.querySelector(q)?.textContent.replaceAll('\u2013', '-').includes(t.replaceAll('\u2013', '-')), {timeout: 7000}, sel, s).catch(async error => { throw new Error('Expected ' + s + ' inside ' + sel + '; got ' + (await page.evaluate(q => document.querySelector(q)?.textContent, sel)), { cause: error }); });
   const incomePanel = async () => resolvePanel('Promotion or income change');
   const scenario = '#hecs-income-events';
   const conflict = '.precision-income-conflict';
@@ -63,6 +63,8 @@ try {
   const reduction = await resolvePanel('Pay reduction');
   const breaks = await resolvePanel('Career break');
   const voluntary = await resolvePanel('Extra repayment');
+  const startingIncome = () => page.$eval('input[id]', () => Number([...document.querySelectorAll('label')].find(l => l.textContent.trim() === 'Repayment income')?.control?.value));
+  assert.equal(await startingIncome(), 85000);
   await page.click(promotion + ' summary');
   await click(promotion + ' button', 'Set new income');
   assert.equal(await page.$eval(promotion + ' button[aria-pressed=true]', x => x.textContent), 'Set new income');
@@ -170,6 +172,56 @@ try {
     }), 'Clipped financial year, formatted income or horizontal overflow at ' + width + 'px');
     await (await page.$(hydrated)).screenshot({ path: resolve(output, 'review-income-modes-' + width + '.png') });
   }
+  await page.goto(base.href, { waitUntil: 'networkidle2' });
+  await page.click(reduction + ' summary');
+  assert.equal(await page.$eval(reduction + ' button[aria-pressed=true]', x => x.textContent), 'Decrease by %');
+  await click(reduction + ' button', 'Set new income');
+  await enter(reduction, 'Financial year', 2027);
+  await enter(reduction, 'New annual repayment income', 62000);
+  await click(reduction + ' button', 'Add income change');
+  await waitPanel(reduction, '$62,000 income from 2027-28');
+  assert.doesNotMatch(await page.$eval(promotion, el => el.textContent), /62,000/);
+  for (const width of [390, 1440]) {
+    await page.setViewport({width, height: 900, deviceScaleFactor: 1, isMobile: true, hasTouch: true});
+    await (await page.$(reduction)).screenshot({ path: resolve(output, 'review-pay-reduction-' + width + '.png') });
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1));
+  }
+  await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+  await click(reduction + ' button', 'Decrease by %');
+  await enter(reduction, 'Financial year', 2027);
+  await click(reduction + ' button', 'Add event');
+  await waitPanel(conflict, 'Keep: Set income to $62,000');
+  await click(conflict + ' button', 'Keep: Set income to $62,000');
+  await page.click('.year-table__toggle');
+  if (await page.$(yearCard(2026) + ' summary')) {
+    await page.click(yearCard(2026) + ' summary');
+    await page.click(yearCard(2027) + ' summary');
+    await page.click(yearCard(2028) + ' summary');
+    assert.equal((await row(2026))['Repayment income'], '$85,000');
+    assert.equal((await row(2027))['Repayment income'], '$62,000');
+    assert.equal((await row(2028))['Repayment income'], '$63,922');
+  } else {
+    const table = await page.$eval('.year-table__toggle', el => el.parentElement.parentElement.textContent);
+    assert.match(table, /62,000/);
+    assert.match(table, /63,922/);
+  }
+  await page.evaluate(() => { window.__reviewCopied = null; });
+  await page.click('button[aria-label="Share results"]');
+  await waitPanel('[role=dialog]', 'Copy link');
+  await click('[role=dialog] button span', 'Keep it liveCopy link');
+  await page.waitForFunction(() => window.__reviewCopied);
+  const reductionLink = new URL(await page.evaluate(() => window.__reviewCopied));
+  assert.deepEqual(JSON.parse(new URLSearchParams(reductionLink.hash.slice(6)).get('e')), [{t: 'i', y: 2027, inc: 62000, source: 'reduction'}]);
+  await page.goto('about:blank');
+  await page.goto(base.href + reductionLink.hash, {waitUntil: 'networkidle2'});
+  await waitPanel(reduction, '$62,000 income from 2027-28');
+  await page.click(reduction + ' summary');
+  await page.click(reduction + ' button[aria-label^="Remove $62,000"]');
+  assert.doesNotMatch(await page.$eval(reduction, el => el.textContent), /62,000 income from/);
+  await enter('.precision-planner-slot', 'Repayment income', 99000);
+  assert.equal(await startingIncome(), 99000);
+  await page.click('button[aria-label="Reset calculator"]');
+  assert.equal(await startingIncome(), 85000);
   assert.deepEqual(errors, []);
   console.log('PASS: genuine income interactions, competition resolution and focus, break and voluntary compatibility, annual reconciliation, v3 sharing/reload, removal, four responsive widths and no browser errors.');
 } finally {
