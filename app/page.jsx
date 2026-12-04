@@ -10,7 +10,8 @@ import {
   DEFAULT_WAGE_GROWTH,
   CURRENT_INDEXATION_RATE,
 } from '../lib/hecsRates';
-import { buildProjection } from '../lib/help/projection-engine.mjs';
+import { buildIndexedProjection, buildProjection } from '../lib/help/projection-engine.mjs';
+import { DEFAULT_THRESHOLD_GROWTH_ASSUMPTION, FIRST_MARGINAL_FY } from '../lib/help/indexed-thresholds.mjs';
 import PrimaryResult from '../components/help/PrimaryResult';
 import PlannerSetup from '../components/help/PlannerSetup';
 import ScenarioBuilder from '../components/help/ScenarioBuilder';
@@ -26,7 +27,7 @@ import HowToUseModal from '../components/help/HowToUseModal';
 import HelpHero from '../components/help/HelpHero';
 import HecsSiteMenu from '../components/help/HecsSiteMenu';
 import Image from 'next/image';
-import { getSharedPlanParams } from '../lib/help/share-plan.mjs';
+import { getSharedEvents, getSharedPlanParams, getSharedProjectionSettings } from '../lib/help/share-plan.mjs';
 
 // Helper component to bridge Recharts internal state to React state
 const ShareIcon = ({ size = 18, color = 'currentColor' }) => (
@@ -45,6 +46,8 @@ export default function App() {
     startingIncome: 70000,
     indexationRate: CURRENT_INDEXATION_RATE,
     wageGrowth: DEFAULT_WAGE_GROWTH,
+    thresholdGrowth: DEFAULT_THRESHOLD_GROWTH_ASSUMPTION,
+    projectionModel: 'indexed',
     firstYear: 2026,
     startingAge: 22
   });
@@ -60,6 +63,9 @@ export default function App() {
   const [breaks, setBreaks] = useState([]);
 
   const [nudge, setNudge] = useState(null);
+  const [shareNotice, setShareNotice] = useState('');
+  const [shareError, setShareError] = useState('');
+  const [voluntaryError, setVoluntaryError] = useState('');
   const [showHelpModal, setShowHelpModal] = useState(false);
   const [showShareModal, setShowShareModal] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
@@ -87,31 +93,28 @@ export default function App() {
       const n = parseFloat(val);
       return (!isNaN(n) && n >= min && n <= max) ? n : fallback;
     };
-    const overrides = {};
+    let overrides;
+    try { overrides = getSharedProjectionSettings(params); }
+    catch (error) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setShareError(error.message);
+      window.history.replaceState({}, '', window.location.pathname + '#calculator');
+      return;
+    }
     if (params.has('d')) overrides.startingDebt   = safe(params.get('d'), 50000, 0, 500000);
     if (params.has('i')) overrides.startingIncome  = safe(params.get('i'), 70000, 0, 500000);
     if (params.has('g')) overrides.wageGrowth      = safe(params.get('g'), DEFAULT_WAGE_GROWTH,   0, 10);
     if (params.has('x')) overrides.indexationRate  = safe(params.get('x'), CURRENT_INDEXATION_RATE,   0, 10);
-    if (params.has('y')) overrides.firstYear       = safe(params.get('y'), 2026,  2020, 2100);
-    if (params.has('a')) overrides.startingAge     = safe(params.get('a'), 22,    15, 80);
+    if (params.has('y')) overrides.firstYear       = Math.trunc(safe(params.get('y'), 2026, overrides.projectionModel === 'indexed' ? FIRST_MARGINAL_FY : 2020, 2100));
+    if (params.has('a')) overrides.startingAge     = Math.trunc(safe(params.get('a'), 22, 15, 80));
     // Hydrate the calculator once from an external shared URL.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (Object.keys(overrides).length) setInputs(prev => ({ ...prev, ...overrides }));
-    if (params.has('e')) {
-      try {
-        const evts = JSON.parse(params.get('e'));
-        if (Array.isArray(evts)) {
-          const p = evts.filter(e => e.t === 'p').map(e => ({ year: String(e.y), percent: String(e.pct) }));
-          const v = evts.filter(e => e.t === 'v').map(e => ({ year: String(e.y), amount: String(e.amt) }));
-          const b = evts.filter(e => e.t === 'b').map(e => ({ startYear: String(e.sy), duration: String(e.d) }));
-          const r = evts.filter(e => e.t === 'r').map(e => ({ year: String(e.y), percent: String(e.pct) }));
-          if (p.length) setPromotions(p);
-          if (v.length) setVoluntary(v);
-          if (b.length) setBreaks(b);
-          if (r.length) setReductions(r);
-        }
-      } catch { /* ignore malformed events */ }
-    }
+    const { events, invalid } = getSharedEvents(params);
+    if (events.promotions.length) setPromotions(events.promotions);
+    if (events.voluntary.length) setVoluntary(events.voluntary);
+    if (events.breaks.length) setBreaks(events.breaks);
+    if (events.reductions.length) setReductions(events.reductions);
+    if (invalid) setShareNotice('This link included invalid life events. Those events were not applied.');
     window.history.replaceState({}, '', `${window.location.pathname}#calculator`);
     window.requestAnimationFrame(() => {
       document.getElementById('calculator')?.scrollIntoView({ block: 'start' });
@@ -119,22 +122,27 @@ export default function App() {
   }, []);
 
   // --- CALCULATION ENGINE ---
-  const timelineData = useMemo(() => buildProjection(inputs, {
-    promotions,
-    reductions,
-    voluntary,
-    breaks,
-  }), [inputs, promotions, reductions, breaks, voluntary]);
+  const projectionEngine = inputs.projectionModel === 'legacy' ? buildProjection : buildIndexedProjection;
+  const projection = useMemo(() => {
+    try { return { rows: projectionEngine(inputs, { promotions, reductions, voluntary, breaks }), error: '' }; }
+    catch (error) {
+      const message = error.message.startsWith('Event year') ? error.message + ' Edit or remove life events outside your revised dates.' : error.message;
+      return {rows: [], error: message};
+    }
+  }, [inputs, promotions, reductions, breaks, voluntary, projectionEngine]);
+  const timelineData = projection.rows;
+  const resultError = shareError || projection.error;
 
   const hasLifeEvents = promotions.length > 0 || reductions.length > 0 || voluntary.length > 0 || breaks.length > 0;
 
   // Base projection — same engine but no life events, for dual-line chart comparison
   const baseTimelineData = useMemo(
-    () => (hasLifeEvents ? buildProjection(inputs) : []),
-    [inputs, hasLifeEvents]
+    () => (hasLifeEvents && !resultError ? projectionEngine(inputs) : []),
+    [inputs, hasLifeEvents, projectionEngine, resultError]
   );
 
   const handleInputChange = (field, rawValue) => {
+    if (shareError) setShareError('');
     if (rawValue === '') {
       setInputs(prev => ({ ...prev, [field]: '' }));
       setNudge(null);
@@ -144,6 +152,7 @@ export default function App() {
     let newNudge = null;
 
     if (field === 'startingDebt') {
+      value = Math.min(500000, Math.max(0, value));
       if (value === 0) {
         newNudge = { field, type: 'info', msg: "Lucky you! Nothing to repay." };
       } else if (value > 129883) {
@@ -155,6 +164,7 @@ export default function App() {
       }
     }
     if (field === 'startingIncome') {
+      value = Math.max(0, value);
       if (value > 500000) {
         value = 500000;
         newNudge = { field, type: 'warning', msg: "This tool is capped at $500,000." };
@@ -173,10 +183,10 @@ export default function App() {
       }
     }
     if (field === 'firstYear') {
-      if (value.toString().length === 4 && value < 2026) value = 2026;
+      if (value.toString().length >= 4) value = Math.min(2100, Math.max(inputs.projectionModel === 'legacy' ? 2020 : FIRST_MARGINAL_FY, Math.trunc(value)));
     }
     if (field === 'startingAge') {
-      if (value.toString().length >= 2 && value < 17) value = 17;
+      if (value.toString().length >= 2) value = Math.min(80, Math.max(17, Math.trunc(value)));
     }
 
     setInputs(prev => ({ ...prev, [field]: value }));
@@ -184,11 +194,16 @@ export default function App() {
   };
 
   const handleReset = () => {
+    setShareError('');
+    setShareNotice('');
+    setVoluntaryError('');
     setInputs({
       startingDebt: 50000,
       startingIncome: 70000,
       indexationRate: CURRENT_INDEXATION_RATE,
       wageGrowth: DEFAULT_WAGE_GROWTH,
+    thresholdGrowth: DEFAULT_THRESHOLD_GROWTH_ASSUMPTION,
+      projectionModel: 'indexed',
       firstYear: 2026,
       startingAge: 22
     });
@@ -205,10 +220,16 @@ export default function App() {
     setTempReduction({ year: 2031, percent: 20 });
   };
 
+  const upgradeLegacy = () => {
+    const adjusted = Number(inputs.firstYear) < FIRST_MARGINAL_FY;
+    setInputs(prev => ({ ...prev, firstYear: Math.max(FIRST_MARGINAL_FY, Number(prev.firstYear) || 2026), projectionModel: 'indexed', thresholdGrowth: DEFAULT_THRESHOLD_GROWTH_ASSUMPTION }));
+    if (adjusted) setShareNotice('The first financial year changed to 2025–26, the earliest year supported by the updated model. Review any earlier life events.');
+  };
+
   const finalYear = timelineData.length > 0 ? timelineData[timelineData.length - 1].year : inputs.firstYear;
   const totalPaid = timelineData.reduce((acc, curr) => acc + curr.compulsory + curr.voluntary, 0);
   const totalIndexation = timelineData.reduce((acc, curr) => acc + curr.indexation, 0);
-  const isDebtFree = timelineData.length > 0 && timelineData[timelineData.length - 1].endBalance <= 0.01;
+  const isDebtFree = timelineData.length > 0 && timelineData[timelineData.length - 1].endBalance <= (inputs.projectionModel === 'indexed' ? 1e-9 : 0.01);
   const finalAge = timelineData.length > 0 ? timelineData[timelineData.length - 1].age : inputs.startingAge;
 
   return (
@@ -225,6 +246,7 @@ export default function App() {
           <div className="hecs-header-actions">
             <button
               onClick={() => setShowShareModal(true)}
+              disabled={Boolean(resultError)}
               className="precision-key precision-masthead-key"
               aria-label="Share results"
             >
@@ -270,6 +292,15 @@ export default function App() {
               totalPaid={totalPaid}
               totalIndexation={totalIndexation}
               startingDebt={inputs.startingDebt}
+              remainingBalance={timelineData.at(-1)?.endBalance ?? 0}
+              firstRow={timelineData[0]}
+              thresholdGrowth={inputs.thresholdGrowth}
+              wageGrowth={inputs.wageGrowth}
+              indexationRate={inputs.indexationRate}
+              projectionModel={inputs.projectionModel}
+              onUpgradeLegacy={upgradeLegacy}
+              resultError={resultError}
+              shareNotice={shareNotice}
             />
           </div>
 
@@ -290,9 +321,14 @@ export default function App() {
               voluntary={{
                 items: voluntary,
                 temp: tempVoluntary,
-                setTemp: setTempVoluntary,
+                setTemp: (value) => { setVoluntaryError(''); setTempVoluntary(value); },
+                error: voluntaryError,
                 add: () => {
-                  if (!tempVoluntary.year || !tempVoluntary.amount) return;
+                  if (!Number.isInteger(Number(tempVoluntary.year)) || Number(tempVoluntary.year) < Number(inputs.firstYear) || Number(tempVoluntary.year) > Number(inputs.firstYear) + 49 || !Number.isFinite(Number(tempVoluntary.amount)) || Number(tempVoluntary.amount) <= 0 || Number(tempVoluntary.amount) > 500000) {
+                    setVoluntaryError('Enter a positive amount up to $500,000 and a year within your plan.');
+                    return;
+                  }
+                  setVoluntaryError('');
                   setVoluntary([...voluntary, { year: tempVoluntary.year, amount: tempVoluntary.amount }]);
                   setTempVoluntary((current) => ({ ...current, year: Number(current.year) + 1 }));
                 },
@@ -333,7 +369,7 @@ export default function App() {
               }}
             />
 
-            <ShareResultsCard onOpen={() => setShowShareModal(true)} />
+            {!resultError ? <ShareResultsCard onOpen={() => setShowShareModal(true)} /> : null}
           </aside>
         </div>
 
@@ -344,7 +380,7 @@ export default function App() {
 
           <HelpFaq />
 
-          <MethodAndSources indexationRate={inputs.indexationRate} wageGrowth={inputs.wageGrowth} />
+          <MethodAndSources indexationRate={inputs.indexationRate} wageGrowth={inputs.wageGrowth} thresholdGrowth={inputs.thresholdGrowth} projectionModel={inputs.projectionModel} />
 
           {/* --- STRUCTURED FOOTER --- */}
           <div className="col-span-full px-0 md:px-4 w-full" style={{ marginTop: 24 }}>
@@ -432,7 +468,7 @@ export default function App() {
       </main>
 
       <ShareResult
-        open={showShareModal}
+        open={showShareModal && !resultError}
         onClose={closeShare}
         inputs={inputs}
         promotions={promotions}

@@ -91,6 +91,7 @@ const TimelineChart = dynamic(
             </div>
           </dl>
 
+          {row.thresholds ? <p className="timeline-tooltip__events">HELP threshold: {formatCurrency(row.thresholds.lower)} ({row.thresholds.status})</p> : null}
           {row.events?.length ? (
             <ul className="timeline-tooltip__events" aria-label="Life events this year">
               {row.events.map((event) => (
@@ -345,6 +346,7 @@ export default function Timeline({
         year,
         age: baseline?.age,
         taxableIncome: baseline?.taxableIncome ?? 0,
+        thresholds: baseline?.thresholds,
         compulsory: 0,
         voluntary: 0,
         endBalance: 0,
@@ -382,8 +384,10 @@ export default function Timeline({
   const activeEvents = activeRow?.events || [];
   const activeRepayment = repaymentFor(activeRow);
   const yearDifference = hasLifeEvents ? baseTimelineData.length - timelineData.length : 0;
-  const cleared = finalRow?.endBalance <= 0.01;
-  const baselineCleared = baseTimelineData.at(-1)?.endBalance <= 0.01;
+  const tolerance = finalRow?.thresholds ? 1e-9 : 0.01;
+  const cleared = finalRow?.endBalance <= tolerance;
+  const baselineCleared = baseTimelineData.at(-1)?.endBalance <= tolerance;
+  const endingBalanceChanged = Math.abs((finalRow?.endBalance ?? 0) - (baseTimelineData.at(-1)?.endBalance ?? 0)) >= 0.01;
   const baselineRepaid = baseTimelineData.reduce((sum, row) => sum + repaymentFor(row), 0);
   const scenarioRepaid = timelineData.reduce((sum, row) => sum + repaymentFor(row), 0);
   const repaymentDifference = baselineRepaid - scenarioRepaid;
@@ -425,6 +429,8 @@ export default function Timeline({
 
         <dl className="precision-chart-touch-details" aria-label="More about the selected year">
           <div><dt>Repayment income</dt><dd>{formatCurrency(activeRow.taxableIncome || 0)}</dd></div>
+          {activeRow.thresholds ? <div><dt>HELP threshold ({activeRow.thresholds.status})</dt><dd>{formatCurrency(activeRow.thresholds.lower)}</dd></div> : null}
+          {activeRow.voluntaryNotApplied > 0 ? <div><dt>Extra amount not applied</dt><dd>{formatCurrency(activeRow.voluntaryNotApplied)}</dd></div> : null}
           {activeRow.baseBalance !== undefined ? (
             <div><dt>Original path balance</dt><dd>{formatCurrency(activeRow.baseBalance)}</dd></div>
           ) : null}
@@ -480,14 +486,14 @@ export default function Timeline({
             </div>
           ) : null}
 
-          {hasLifeEvents && (yearDifference !== 0 || repaymentDifference !== 0) ? (
+          {hasLifeEvents && (yearDifference !== 0 || Math.abs(repaymentDifference) >= 0.01 || endingBalanceChanged) ? (
             <strong className="timeline-console__comparison">
               {!(cleared && baselineCleared)
                 ? `Balance at end: ${formatCurrency(finalRow.endBalance)} vs ${formatCurrency(baseTimelineData.at(-1)?.endBalance ?? 0)} original`
                 : yearDifference > 0
-                ? `${yearDifference} years sooner`
+                ? `${yearDifference} ${yearDifference === 1 ? 'year' : 'years'} sooner`
                 : yearDifference < 0
-                  ? `${Math.abs(yearDifference)} years later`
+                  ? `${Math.abs(yearDifference)} ${yearDifference === -1 ? 'year' : 'years'} later`
                   : 'Same payoff year'}
               <span>·</span>
               {!(cleared && baselineCleared) ? 'Over the modelled years' : repaymentDifference >= 0

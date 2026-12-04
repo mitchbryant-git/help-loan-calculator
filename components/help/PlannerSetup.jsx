@@ -153,7 +153,7 @@ export default function PlannerSetup({ inputs, onInputChange, nudge }) {
           onChange={(value) => onInputChange('startingDebt', value)}
           suffix="$"
           nudge={nudge?.field === 'startingDebt' ? nudge : null}
-          help="Enter the accumulated HELP balance shown in myGov. The annual HELP loan limit caps new borrowing, not your accumulated balance, which can be higher after indexation or loan fees."
+          help="Enter the HELP balance you expect at the start of the first year shown. For a future start, use the estimated balance in that year’s dollars. The loan limit caps new borrowing, not accumulated debt."
         />
         <NumberField
           label="Repayment income"
@@ -161,7 +161,7 @@ export default function PlannerSetup({ inputs, onInputChange, nudge }) {
           onChange={(value) => onInputChange('startingIncome', value)}
           suffix="$"
           nudge={nudge?.field === 'startingIncome' ? nudge : null}
-          help="Repayment income is broader than salary. It can include taxable income, reportable fringe benefits, net investment losses and reportable super contributions."
+          help="Enter expected repayment income in the first year’s dollars, not today’s if starting later. This is broader than salary and can include taxable income and reportable add-backs."
         />
       </div>
 
@@ -184,13 +184,23 @@ export default function PlannerSetup({ inputs, onInputChange, nudge }) {
             help="Average yearly increase across the life of the loan. Use promotions below for larger one-off jumps."
           />
           <AssumptionSlider
-            label="Annual indexation"
+            label="Annual debt indexation"
             value={inputs.indexationRate}
             onChange={(value) => onInputChange('indexationRate', value)}
             colour="var(--mb-sky)"
             icon={Layers}
             help={CURRENT_INDEXATION_TOOLTIP}
           />
+          {inputs.projectionModel === 'indexed' ? (
+            <AssumptionSlider
+              label="Annual threshold growth"
+              value={inputs.thresholdGrowth}
+              onChange={(value) => onInputChange('thresholdGrowth', value)}
+              colour="var(--mb-sky)"
+              icon={ChartNoAxesColumnIncreasing}
+              help="How quickly the income cut-offs for HELP repayments rise in future years. This does not change your income or add to your debt. Choose 0% to hold future thresholds steady."
+            />
+          ) : null}
           <div className="grid grid-cols-2 gap-4">
             <NumberField
               label="First financial year"

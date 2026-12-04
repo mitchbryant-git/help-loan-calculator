@@ -77,22 +77,23 @@ export default function ShareResult({
 
   const url = buildShareUrl(inputs, events);
   const noDebt = Number(inputs.startingDebt) === 0;
-  const year = isDebtFree ? formatFinancialYear(finalYear) : '';
+  const year = noDebt ? '' : formatFinancialYear(finalYear);
+  const remaining = timelineData.at(-1)?.endBalance ?? 0;
   const result = {
-    duration: noDebt ? 'No debt' : isDebtFree ? `${timelineData.length} ${timelineData.length === 1 ? 'year' : 'years'}` : '50+ years',
+    duration: noDebt ? 'No debt' : isDebtFree ? `${timelineData.length} ${timelineData.length === 1 ? 'year' : 'years'}` : 'Not cleared',
     description: noDebt ? 'There is no balance to project.' : isDebtFree
       ? `Estimated payoff in FY ${year}${finalAge ? ',' : '.'}`
-      : 'Balance remains after the 50-year projection.',
+      : `About ${formatCurrency(remaining)} remains at the end of the modelled period.`,
     ageLine: isDebtFree && finalAge ? `around age ${finalAge}.` : '',
-    yearLabel: isDebtFree ? 'Payoff FY' : 'Projection',
-    yearValue: isDebtFree ? year : noDebt ? 'Not needed' : '50 years',
+    yearLabel: isDebtFree ? 'Payoff FY' : noDebt ? 'Projection' : 'Last modelled FY',
+    yearValue: noDebt ? 'Not needed' : year,
     figures: [
       ['a', 'Starting debt', formatCurrency(inputs.startingDebt)],
       ['b', 'Repayment income', formatCurrency(inputs.startingIncome)],
       ['c', 'Total repaid', formatCurrency(totalPaid)],
       ['d', 'Indexation added', formatCurrency(totalIndexation)],
     ],
-    settings: FINANCIAL_YEAR,
+    settings: inputs.projectionModel === 'indexed' ? `Threshold growth ${inputs.thresholdGrowth}%` : `Frozen ${FINANCIAL_YEAR}`,
   };
 
   const handleShare = async () => {

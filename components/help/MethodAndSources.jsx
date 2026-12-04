@@ -30,7 +30,7 @@ const sources = [
   },
 ];
 
-export default function MethodAndSources({ indexationRate, wageGrowth }) {
+export default function MethodAndSources({ indexationRate, wageGrowth, thresholdGrowth, projectionModel }) {
   return (
     <section className="precision-housing precision-housing--mint precision-method" style={{ '--card-accent': 'var(--mb-mint)' }} aria-labelledby="method-title">
       <PrecisionHeading title="How this estimate works" id="method-title" icon={FileCheck2} detail="Transparent by design" />
@@ -40,7 +40,7 @@ export default function MethodAndSources({ indexationRate, wageGrowth }) {
           <h3 className="precision-method-subheading">From your numbers to your projection</h3>
           <ol className="precision-method-steps">
             {[
-              [SlidersHorizontal, 'Start with your inputs', 'The projection begins with your current HELP balance, repayment income, first working financial year and age.'],
+              [SlidersHorizontal, 'Start with your inputs', 'Start with the HELP balance and repayment income you expect in your chosen first financial year.'],
               [ChartLine, 'Project each financial year', `Income grows by your chosen ${wageGrowth}% assumption. Extra repayments and life events are applied, then ${indexationRate}% indexation and the estimated compulsory repayment.`],
               [Flag, 'Stop when the balance reaches zero', 'The table and timeline show the resulting annual path for up to 50 years. Calculations retain cents internally; the interface rounds to whole dollars.'],
             ].map(([Icon, title, copy]) => (
@@ -61,7 +61,11 @@ export default function MethodAndSources({ indexationRate, wageGrowth }) {
             <h3 className="font-impact text-[10px] uppercase tracking-[0.12em]">Important assumptions</h3>
           </div>
           <ul className="mt-4 space-y-3 font-instrument text-sm leading-relaxed text-white/68">
-            <li>The {FINANCIAL_YEAR} thresholds and marginal rates are held constant across the projection.</li>
+            {projectionModel === 'legacy'
+              ? <li>The original shared plan holds the {FINANCIAL_YEAR} thresholds and rates constant.</li>
+              : <li>Published ATO thresholds are used for 2025–26 and 2026–27. After that, we model threshold growth of {thresholdGrowth}% a year using the current statutory method, not future ATO figures. The current marginal rates are assumed to continue.</li>}
+            <li>Income growth applies to your repayment income. Threshold growth moves the income cut-offs. Debt indexation applies to the remaining eligible loan balance. These are separate assumptions.</li>
+            <li>Use the debt and income you expect in your chosen first year. The calculator does not adjust those starting figures for earlier years or show today’s-dollar values.</li>
             <li>The indexation rate is a planning assumption. The real rate changes each year.</li>
             <li>Timing is simplified to one annual cycle. Real balances, withholding and tax assessments can differ. A financial year runs from 1 July to 30 June. The ATO assesses compulsory repayments after you lodge your tax return; amounts withheld from your pay do not directly reduce your loan during the year. Eligible debt is indexed on 1 June. The estimated payoff FY is the modelled income year, not a promise that the debt is cleared by 30 June.</li>
             <li>Repayment income can include more than salary, including reportable benefits, investment losses and reportable super contributions.</li>
@@ -78,7 +82,7 @@ export default function MethodAndSources({ indexationRate, wageGrowth }) {
             <p className="font-impact text-[9px] uppercase tracking-[0.12em] text-[var(--mb-sky-deep)]">Current calculation rules</p>
             <h3 className="mt-1 font-anybody text-xl font-extrabold tracking-[-0.03em] text-[var(--mb-ink)]">{FINANCIAL_YEAR} repayment bands</h3>
           </div>
-          <span className="font-instrument text-xs text-[var(--mb-muted)]">Checked 5 August 2026</span>
+          <span className="font-instrument text-xs text-[var(--mb-muted)]">Checked 4 December 2026</span>
         </div>
 
         <div className="precision-band-frame">
@@ -90,6 +94,7 @@ export default function MethodAndSources({ indexationRate, wageGrowth }) {
           </table>
         </div>
 
+        <p className="mt-3 font-instrument text-xs text-[var(--mb-muted)]">The table uses the statutory marginal slices. The ATO’s published 2026–27 example uses a $9,028 base; the statutory calculation retains $9,028.35. This model is an estimate, not an ATO assessment.</p>
         <div className="precision-sources-title"><h3>Official sources</h3><p>Check the latest rules directly.</p></div>
         <div className="precision-source-grid">
           {sources.map((source) => (

@@ -5,6 +5,7 @@ import { PrecisionHeading } from './PrecisionHousing';
 
 export default function PrimaryResult({
   isDebtFree, finalYear, firstYear, finalAge, totalPaid, totalIndexation, startingDebt,
+  remainingBalance, firstRow, thresholdGrowth, wageGrowth, indexationRate, projectionModel, onUpgradeLegacy, resultError, shareNotice,
 }) {
   const years = finalYear - firstYear + 1;
   const debt = Number(startingDebt);
@@ -17,9 +18,12 @@ export default function PrimaryResult({
       <PrecisionHeading title="Your payoff summary" id="primary-result-title" icon={Target}
         extra={<span className="precision-projection-chip">Projection</span>} />
       <div className="precision-result-body">
+        {shareNotice ? <p className="precision-estimate-note" role="status">{shareNotice}</p> : null}
+        {projectionModel === 'legacy' ? <p className="precision-estimate-note">Original shared plan: HELP thresholds are frozen at 2026–27. <button type="button" onClick={onUpgradeLegacy} className="font-bold underline">Recalculate with updated rules</button></p> : null}
+        {resultError ? <p className="precision-estimate-note" role="alert">Projection not available. {resultError}</p> : <>
         <div className="precision-result-grid">
-          <div className="precision-duration"><p>{isDebtFree ? 'Loan paid off in' : 'Projected duration'}</p>
-            <strong>{isDebtFree ? `${years} ${years === 1 ? 'year' : 'years'}` : debt > 0 ? '50+ years' : 'No debt'}</strong>
+          <div className="precision-duration"><p>{isDebtFree ? 'Loan paid off in' : debt > 0 ? 'Last year modelled' : 'Projected duration'}</p>
+            <strong>{isDebtFree ? `${years} ${years === 1 ? 'year' : 'years'}` : debt > 0 ? formatFinancialYear(finalYear) : 'No debt'}</strong>
           </div>
           {isDebtFree ? (
             <div className="precision-estimated-fy">
@@ -29,7 +33,7 @@ export default function PrimaryResult({
             </div>
           ) : (
             <p className="precision-estimated-fy precision-result-limit">{debt > 0
-              ? 'The model does not clear the loan within 50 years. Try adjusting income growth or exploring life-event scenarios.'
+              ? `Not cleared in the modelled period. About ${formatCurrency(remainingBalance)} remains${finalAge ? ` at age ${finalAge}` : ''}.`
               : 'There is no balance to project.'}</p>
           )}
           <dl className="precision-cost-readout">
@@ -46,7 +50,9 @@ export default function PrimaryResult({
           </div>
         ) : null}
         {isDebtFree ? <p className="precision-result-helper">Change an assumption or life event to see how the path moves.</p> : null}
-        <p className="precision-estimate-note">Estimate only. Actual repayment income and future government settings may differ.</p>
+        {projectionModel === 'indexed' ? <p className="precision-estimate-note">Annual assumptions: income +{wageGrowth}%, thresholds +{thresholdGrowth}%, debt indexation {indexationRate}%. {firstRow?.thresholds ? <>The first-year repayment threshold is {formatCurrency(firstRow.thresholds.lower)} ({firstRow.thresholds.status}).</> : null}</p> : null}
+        <p className="precision-estimate-note">Estimate only. Actual repayment income and future government settings may differ. Figures are in the dollars of each modelled year, not today’s dollars.</p>
+        </>}
       </div>
     </section>
   );

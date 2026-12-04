@@ -137,6 +137,7 @@ export default function ScenarioBuilder({
             <CompactField label="Amount" value={voluntary.temp.amount} onChange={(amount) => voluntary.setTemp({ ...voluntary.temp, amount })} suffix="$" />
             <AddButton onClick={() => voluntary.add()} />
           </div>
+          {voluntary.error ? <p role="alert" className="mt-2 text-sm text-[var(--mb-ink)]">{voluntary.error}</p> : null}
           <ItemList items={voluntary.items} renderItem={(item) => `${formatCurrency(item.amount)} in ${formatFinancialYear(item.year)}`} onRemove={voluntary.remove} />
         </ScenarioPanel>
 
