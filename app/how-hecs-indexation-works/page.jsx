@@ -115,6 +115,7 @@ export default function GuideIndexation() {
             <p className="leading-relaxed">
               Here's where it gets real. The 2026-27 repayment threshold is ${REPAYMENT_THRESHOLD.toLocaleString('en-AU')}. It changes separately from the rate applied to your debt. That's often framed as a positive: “you don’t have to make compulsory repayments until your repayment income passes that amount” And in the short term, it's true. Less pressure on your pay while you're getting established.
             </p>
+            <p className="leading-relaxed"><Link href="/why-hecs-repayment-thresholds-rise" className="underline underline-offset-2">See how rising repayment thresholds can affect your debt.</Link></p>
             <p className="leading-relaxed">
               If you earn below the threshold, there’s no compulsory repayment. Eligible debt can still grow when indexation is positive and you don’t make voluntary repayments.
             </p>

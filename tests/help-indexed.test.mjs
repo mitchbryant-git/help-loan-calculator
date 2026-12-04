@@ -261,3 +261,18 @@ test('uncapped legacy overspend remains historical only, and corrected v3 caps t
   assert.equal(row.voluntaryNotApplied,500);
   assert.equal(row.endBalance,0);
 });
+
+test('new guide example independently reconciles with the audited engine', () => {
+  const lower=Number(67000n*310470n*1031n/(299180n*1000n));
+  const expectedFirst=15*(70000-69528);
+  const expectedNext=15*(72170-lower);
+  const data=buildIndexedProjection({...example,thresholdGrowth:3.1}, noEvents);
+  assert.equal(((69528-67000)/67000*100).toFixed(2),'3.77');
+  assert.equal(lower,71683);
+  assert.equal((Math.pow((1542.30+1562.40)/(1136.90+1145.70),1/10)*100-100).toFixed(1),'3.1');
+  assert.equal(cents(data[0].compulsory),expectedFirst);
+  assert.equal(cents(data[1].compulsory),expectedNext);
+  assert.equal(expectedNext-expectedFirst,225);
+  assert.equal(cents(data[0].indexation),140000);
+  assert.equal(cents(data[0].endBalance-data[0].startBalance),132920);
+});

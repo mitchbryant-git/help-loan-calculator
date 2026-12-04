@@ -4,6 +4,7 @@ import { ArrowRight, BookOpen, Database, Percent, TrendingUp, House, GraduationC
 
 const guides = [
   { href: '/hecs-repayment-thresholds-2026-27', title: 'HECS repayment thresholds', detail: 'The 2026–27 marginal rates explained' },
+  { href: '/why-hecs-repayment-thresholds-rise', title: 'Why repayment thresholds rise', detail: 'How rising thresholds affect your HECS debt' },
   { href: '/hecs-indexation-2026', title: 'HECS indexation in 2026', detail: 'What the 2.8% rate means for your balance' },
   { href: '/how-hecs-indexation-works', title: 'How HELP indexation works', detail: 'Timing, calculation and common misconceptions' },
   { href: '/hecs-debt-and-home-loans', title: 'HELP debt and home loans', detail: 'How lenders may treat your repayments' },
@@ -12,8 +13,8 @@ const guides = [
   { href: '/help-borrowing-limit', title: 'The HELP borrowing limit', detail: 'The 2026 cap and what counts towards it' },
 ];
 
-const guideAccents = ['var(--precision-blue)', 'var(--precision-mint)', 'var(--precision-mint)', 'var(--precision-pink)', 'var(--precision-pink)', 'var(--precision-yellow)', 'var(--precision-blue)'];
-const guideIcons = [Database, Percent, TrendingUp, House, GraduationCap, BookOpen, Landmark];
+const guideAccents = ['var(--precision-blue)', 'var(--precision-yellow)', 'var(--precision-mint)', 'var(--precision-mint)', 'var(--precision-pink)', 'var(--precision-pink)', 'var(--precision-yellow)', 'var(--precision-blue)'];
+const guideIcons = [Database, TrendingUp, Percent, TrendingUp, House, GraduationCap, BookOpen, Landmark];
 
 export default function GuideNavigation() {
   return (

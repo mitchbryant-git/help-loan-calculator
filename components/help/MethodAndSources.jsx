@@ -11,22 +11,10 @@ import {
 
 const sources = [
   {
-    label: 'Act',
-    title: 'Higher Education Support Act 2003',
-    href: 'https://www.legislation.gov.au/C2004A01234/latest/text',
-    detail: 'HELP repayment and threshold indexation, sections 154-20 and 154-25',
-  },
-  {
-    label: 'ABS',
-    title: 'ABS: Average Weekly Earnings',
-    href: 'https://www.abs.gov.au/statistics/labour/earnings-and-working-conditions/average-weekly-earnings-australia/nov-2025',
-    detail: 'Table 3 earnings series used to estimate future threshold growth',
-  },
-  {
     label: 'Study Assist',
-    title: 'Study Assist: Loan repayments',
+    title: 'StudyAssist: Loan repayments',
     href: STUDY_ASSIST_REPAYMENTS_URL,
-    detail: '2026–27 threshold and marginal repayment formula',
+    detail: '2026-27 threshold and marginal repayment formula',
   },
   {
     label: 'ATO',
@@ -40,9 +28,49 @@ const sources = [
     href: ATO_INDEXATION_URL,
     detail: 'Official annual study-loan indexation history',
   },
+  {
+    label: 'Act',
+    title: 'HELP repayment threshold legislation',
+    href: 'https://www.legislation.gov.au/C2004A01234/latest/text',
+    detail: 'Annual threshold adjustments and repayment calculation rules.',
+  },
+  {
+    label: 'ABS',
+    title: 'Average Weekly Earnings, Australia',
+    href: 'https://www.abs.gov.au/statistics/labour/earnings-and-working-conditions/average-weekly-earnings-australia/nov-2025',
+    detail: 'Historical earnings data behind our threshold growth assumption.',
+  },
+  {
+    label: 'ATO',
+    title: 'When you must repay your loan',
+    href: 'https://www.ato.gov.au/individuals-and-families/study-and-training-support-loans/when-must-you-repay-your-loan',
+    detail: 'Repayment income and annual threshold adjustments.',
+  },
 ];
 
+function TechnicalDetails() {
+  return (
+    <details className="mt-4 border-t border-white/10 pt-3 font-instrument text-xs leading-relaxed text-white/75">
+      <summary className="cursor-pointer font-bold text-white">More about the assumptions and timing</summary>
+      <ul className="mt-3 space-y-2">
+        <li>Debt indexation applies on 1 June to eligible debt that has been unpaid for more than 11 months. The actual annual rate is the lower of CPI or the Wage Price Index. The default of 2.8% is the 1 June 2026 rate, not a forecast.</li>
+        <li>A financial year runs from 1 July to 30 June. The ATO assesses compulsory repayments after you lodge your tax return. Amounts withheld from your pay do not immediately reduce your HELP balance. A projected payoff financial year is not a guarantee that the balance will be cleared by 30 June.</li>
+        <li>Repayment income can include reportable fringe benefits, total net investment losses, reportable super contributions and relevant exempt foreign employment income.</li>
+        <li>We estimate future bands using sections 154-20 and 154-25 of the Higher Education Support Act 2003. We use the projected change in average weekly earnings to adjust the original thresholds and round each threshold down to a whole dollar. We do not compound a threshold already rounded in a previous year.</li>
+        <li>The 3.1% default uses the original national all-employees total earnings series for persons in ABS Table 3, pinned to the November 2025 release. We average May and November observations: $1,136.90 and $1,145.70 in 2015 (average $1,141.30); $1,542.30 and $1,562.40 in 2025 (average $1,552.35). The ten-year compound annual growth rate is (1,552.35 ÷ 1,141.30) raised to the power of 1/10, minus 1: 3.1238%, rounded to 3.1%. This is a planning assumption, not an official forecast. A new ABS release does not automatically change this default.</li>
+      </ul>
+    </details>
+  );
+}
+
 export default function MethodAndSources({ indexationRate, wageGrowth, thresholdGrowth, projectionModel }) {
+  const legacy = projectionModel === 'legacy';
+  const incomeRate = Number.isFinite(wageGrowth) ? ' (' + wageGrowth + '% annually)' : '';
+  const thresholdRate = Number.isFinite(thresholdGrowth) ? ' (' + thresholdGrowth + '% annually)' : '';
+  const debtRate = Number.isFinite(indexationRate) ? ' (' + indexationRate + '% annually)' : '';
+  const thresholdMethod = legacy
+    ? 'This old shared estimate uses the 2026–27 bands for every year. Recalculate to use the updated method.'
+    : 'Published repayment thresholds are used where available, with future thresholds estimated using your selected threshold growth rate' + thresholdRate + '.';
   return (
     <section className="precision-housing precision-housing--mint precision-method" style={{ '--card-accent': 'var(--mb-mint)' }} aria-labelledby="method-title">
       <PrecisionHeading title="How this estimate works" id="method-title" icon={FileCheck2} detail="Transparent by design" />
@@ -52,9 +80,9 @@ export default function MethodAndSources({ indexationRate, wageGrowth, threshold
           <h3 className="precision-method-subheading">From your numbers to your projection</h3>
           <ol className="precision-method-steps">
             {[
-              [SlidersHorizontal, 'Start with your inputs', 'Start with the HELP balance and repayment income you expect in your chosen first financial year.'],
-              [ChartLine, 'Project each financial year', `Income grows by your chosen ${wageGrowth}% assumption. Extra repayments and life events are applied, then ${indexationRate}% indexation and the estimated compulsory repayment.`],
-              [Flag, 'Stop when the balance reaches zero', 'The table and timeline show the resulting annual path for up to 50 years. Totals are shown to the nearest dollar; first-year detail can show cents.'],
+              [SlidersHorizontal, 'Start with your inputs', 'The projection begins with your expected HELP balance, repayment income, first working financial year and age.'],
+              [ChartLine, 'Project each financial year', 'Your income changes according to your selected income growth rate' + incomeRate + ' and life events. ' + thresholdMethod + ' The model applies voluntary repayments, debt indexation' + debtRate + ' and estimated compulsory repayments.'],
+              [Flag, 'Follow your repayment timeline', 'The projection continues until your balance reaches zero or the 50-year model limit is reached. Results show your estimated repayment journey, including any balance remaining at the end.'],
             ].map(([Icon, title, copy]) => (
               <li key={title} className="flex gap-3">
                 <span className="precision-method-step-key"><Icon size={17} aria-hidden="true" /></span>
@@ -73,18 +101,18 @@ export default function MethodAndSources({ indexationRate, wageGrowth, threshold
             <h3 className="font-impact text-[10px] uppercase tracking-[0.12em]">Important assumptions</h3>
           </div>
           <ul className="mt-4 space-y-3 font-instrument text-sm leading-relaxed text-white/68">
-            {projectionModel === 'legacy'
-              ? <li>The original shared plan holds the {FINANCIAL_YEAR} thresholds and rates constant.</li>
-              : <li>Published ATO thresholds are used for 2025–26 and 2026–27. After that, we model threshold growth of {thresholdGrowth}% a year using the current statutory method, not future ATO figures. The current marginal rates are assumed to continue.</li>}
-            <li>Income growth applies to your repayment income. Threshold growth moves the income cut-offs. Debt indexation applies to the remaining eligible loan balance. These are separate assumptions.</li>
-            <li>Use the debt and income you expect in your chosen first year. The calculator does not adjust those starting figures for earlier years or show today’s-dollar values.</li>
-            <li>The 3.1% default for projected thresholds is based on Australian average weekly earnings growth from 2015 to 2025, not a forecast. Debt indexation has its own adjustable assumption. The actual rate changes each year.</li>
-            <li>Timing is simplified to one annual cycle. Real balances, withholding and tax assessments can differ. A financial year runs from 1 July to 30 June. The ATO assesses compulsory repayments after you lodge your tax return; amounts withheld from your pay do not directly reduce your loan during the year. Debt outstanding for more than 11 months is indexed on 1 June. The estimated payoff FY is the modelled income year, not a promise that the debt is cleared by 30 June.</li>
-            <li>Repayment income can include more than salary, including reportable benefits, investment losses and reportable super contributions.</li>
+            <li>{legacy ? thresholdMethod : 'Published repayment thresholds are used for supported known financial years. Future thresholds are estimated using your selected annual threshold growth rate.'}</li>
+            <li>{legacy ? 'Income growth and debt indexation are separate, adjustable planning assumptions. Actual rates will vary over time.' : 'Income growth, repayment threshold growth and debt indexation are separate, adjustable planning assumptions. Actual rates will vary over time.'}</li>
+            <li>The projection assumes the current repayment system continues. Government policy and repayment rates may change.</li>
+            <li>All amounts are shown in the dollars of the financial year being modelled, without adjusting for purchasing power.</li>
+            <li>Timing is simplified to one annual cycle. Voluntary repayments are modelled before indexation, followed by estimated compulsory repayments. Actual repayment and credit dates may differ.</li>
+            <li>Repayment income can include more than your salary.</li>
+            <li>Projections cover a maximum of 50 years. Any remaining balance at the end does not establish when, or whether, your debt will ultimately be cleared.</li>
           </ul>
-          <p className="mt-5 border-t border-white/10 pt-4 font-instrument text-xs leading-relaxed text-white/48">
-            Educational estimate only—not personal financial, legal or tax advice. Confirm your position with the ATO or a qualified professional before acting.
+          <p className="mt-5 border-t border-white/10 pt-4 font-instrument text-xs leading-relaxed text-white/72">
+            Educational estimate only. Not personal financial, legal or tax advice. Confirm your circumstances and the latest rules with the ATO.
           </p>
+          <TechnicalDetails />
         </aside>
       </div>
 

@@ -539,6 +539,7 @@ export default function App() {
                   <div className="font-impact text-[10px] uppercase tracking-widest text-[var(--mb-muted)]" style={{ marginBottom: 14 }}>Guides</div>
                   {[
                     { href: '/hecs-repayment-thresholds-2026-27', label: 'HECS Repayment Thresholds 2026-27' },
+                    { href: '/why-hecs-repayment-thresholds-rise', label: 'Why repayment thresholds rise' },
                     { href: '/hecs-indexation-2026', label: 'HECS Indexation 2026' },
                     { href: '/how-hecs-indexation-works', label: 'How HECS Indexation Works' },
                     { href: '/hecs-debt-and-home-loans', label: 'HECS Debt & Home Loans' },

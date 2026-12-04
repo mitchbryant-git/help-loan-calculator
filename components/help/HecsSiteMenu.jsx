@@ -4,13 +4,14 @@ import { ArrowRight, BookOpen, CircleHelp, ExternalLink, Shield, X } from 'lucid
 import { PrecisionStripes } from './PrecisionHousing';
 
 const guides = [
-  ['/hecs-repayment-thresholds-2026-27', 'HECS Repayment Thresholds 2026-27', 'blue'],
-  ['/hecs-indexation-2026', 'HECS Indexation 2026', 'mint'],
-  ['/how-hecs-indexation-works', 'How HECS Indexation Works', 'yellow'],
-  ['/hecs-debt-and-home-loans', 'HECS Debt & Home Loans', 'pink'],
-  ['/real-cost-of-starting-uni-before-youre-ready', 'The Real Cost of Starting Uni Early', 'mint'],
-  ['/hecs-help-vs-fee-help', 'HECS-HELP vs FEE-HELP', 'yellow'],
-  ['/help-borrowing-limit', 'The HELP Borrowing Limit 2026', 'pink'],
+  ['/hecs-repayment-thresholds-2026-27', 'HECS Repayment Thresholds 2026-27', 'blue', '01'],
+  ['/why-hecs-repayment-thresholds-rise', 'Why repayment thresholds rise', 'yellow', '08'],
+  ['/hecs-indexation-2026', 'HECS Indexation 2026', 'mint', '02'],
+  ['/how-hecs-indexation-works', 'How HECS Indexation Works', 'yellow', '03'],
+  ['/hecs-debt-and-home-loans', 'HECS Debt & Home Loans', 'pink', '04'],
+  ['/real-cost-of-starting-uni-before-youre-ready', 'The Real Cost of Starting Uni Early', 'mint', '05'],
+  ['/hecs-help-vs-fee-help', 'HECS-HELP vs FEE-HELP', 'yellow', '06'],
+  ['/help-borrowing-limit', 'The HELP Borrowing Limit 2026', 'pink', '07'],
 ];
 
 export default function HecsSiteMenu({ open, onClose, onOpenHelp }) {
@@ -50,10 +51,10 @@ export default function HecsSiteMenu({ open, onClose, onOpenHelp }) {
         <nav aria-label="HECS links" className="hecs-menu__body">
           <h3>Guides</h3>
           <ul>
-            {guides.map(([href, label, tone], i) => (
+            {guides.map(([href, label, tone, code]) => (
               <li key={href}>
                 <Link href={href} onClick={onClose} className="hecs-menu__key" data-tone={tone}>
-                  <span className="hecs-menu__icon" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                  <span className="hecs-menu__icon" aria-hidden="true">{code}</span>
                   <span>{label}</span><ArrowRight size={16} aria-hidden="true" />
                 </Link>
               </li>

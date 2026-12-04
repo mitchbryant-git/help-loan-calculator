@@ -117,6 +117,7 @@ export default function GuideRepaymentThresholds2026() {
             <p className="leading-relaxed">
               Feels like a win, and short term it is. But there's a flip side.
             </p>
+            <p className="leading-relaxed"><a href="/hecs-debt-calculator/why-hecs-repayment-thresholds-rise" className="underline underline-offset-2">See what happens when your income and the repayment threshold rise together.</a></p>
           </GuideChapter>
 
           {/* Section: The Catch */}

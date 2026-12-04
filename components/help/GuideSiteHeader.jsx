@@ -8,6 +8,7 @@ import { GuideLogo, GuideStripes } from './GuideIdentity';
 
 const guideLinks = [
   ['/hecs-repayment-thresholds-2026-27', 'HECS repayment thresholds', 'blue'],
+  ['/why-hecs-repayment-thresholds-rise', 'Why repayment thresholds rise', 'yellow'],
   ['/hecs-indexation-2026', 'HECS indexation in 2026', 'mint'],
   ['/how-hecs-indexation-works', 'How HELP indexation works', 'yellow'],
   ['/hecs-debt-and-home-loans', 'HELP debt and home loans', 'pink'],

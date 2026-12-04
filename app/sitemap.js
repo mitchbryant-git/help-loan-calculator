@@ -12,6 +12,11 @@ export default function sitemap() {
             priority: 0.8,
         },
         {
+            url: `${calculator}/why-hecs-repayment-thresholds-rise`,
+            changeFrequency: 'monthly',
+            priority: 0.8,
+        },
+        {
             url: `${calculator}/hecs-indexation-2026`,
             changeFrequency: 'monthly',
             priority: 0.8,
