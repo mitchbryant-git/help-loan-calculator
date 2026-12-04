@@ -69,7 +69,7 @@ export default function GuideHomeLoans() {
           {/* Section: Your HECS Debt Doesn't Just Disappear */}
           <GuideChapter section={sections[0]} index={0}>
             <p className="lede leading-relaxed">
-              This might feel like a long way off if you're 17 and thinking about uni. But here's why it matters now: the HECS debt you take on today will affect how much a bank will lend you when you want to buy a home. Not in a hypothetical "one day" way. In a real, dollar-for-dollar way.
+              This might feel like a long way off if you're 17 and thinking about uni. But here's why it matters now: compulsory HELP repayments can affect how much a lender will offer when you want to buy a home. There’s no fixed dollar-for-dollar reduction. It depends on the lender and your circumstances.
             </p>
             <p className="leading-relaxed">
               Understanding this upfront gives you the power to plan for it, not get blindsided by it.
@@ -82,7 +82,7 @@ export default function GuideHomeLoans() {
               When you apply for a home loan, banks look at your <strong>borrowing capacity</strong>, which is basically how much debt they think you can handle based on your income and existing commitments.
             </p>
             <p className="leading-relaxed">
-              HECS-HELP repayments reduce your disposable income, which means banks factor them in. Even though HECS isn't a traditional loan with interest rates and monthly bills, the compulsory repayments still come out of your pay, so lenders treat them as an ongoing commitment.
+              HECS-HELP repayments reduce your disposable income, which means banks factor them in. Even though HECS isn't a traditional loan with interest rates and monthly bills, compulsory repayments reduce what you have available to spend. Your employer may withhold extra tax during the year, but the ATO works out the actual repayment after you lodge your return.
             </p>
             <p className="leading-relaxed">HECS repayments can affect how much a lender thinks you can afford to borrow. Some lenders may treat them differently when your debt is close to being paid off.</p>
 
@@ -97,9 +97,9 @@ export default function GuideHomeLoans() {
               If you're still deciding whether to go to uni, or how much debt to take on, this is worth thinking about:
             </p>
             <div className="guide-example-note"><ul className="list-disc list-inside leading-relaxed space-y-2 pl-2">
-              <li>A <strong>$25,000 HECS debt</strong> with a $70,000 salary means annual repayments of about $71, a relatively small impact on borrowing.</li>
+              <li>On a <strong>$25,000 HELP balance</strong> and $70,000 in repayment income, the 2026-27 compulsory repayment is $70.80. That’s your annual HELP repayment, not a measure of how much less you can borrow.</li>
 
-              <li>The <strong>longer your debt takes to pay off</strong>, the longer it sits on your borrowing assessment as a liability.</li>
+              <li>A lender may take the <strong>time left until you pay off the debt</strong> into account, as well as your current compulsory repayments.</li>
             </ul></div>
             <p className="leading-relaxed">
               None of this means "don't go to uni." It means go in with your eyes open and understand the downstream effects.
@@ -109,7 +109,7 @@ export default function GuideHomeLoans() {
               <a href="https://allthatsnext.com/hecs-debt-calculator" className="transition-colors font-bold underline underline-offset-2">
                 Use the HECS Debt Calculator →
               </a>{' '}
-              to see how long your debt will take to repay based on your expected income, and when you'd be clear of it before applying for a home loan.
+              to estimate how long your debt could take to repay based on your expected income. It doesn’t calculate mortgage borrowing power.
             </p>
           </GuideChapter>
 
@@ -135,7 +135,7 @@ export default function GuideHomeLoans() {
                 </a>
               </li>
               <li>
-                <a href="https://www.apra.gov.au/news-and-publications/clarifying-treatment-help-debt-obligations-response-consultation" target="_blank" rel="noopener noreferrer" className="transition-colors underline underline-offset-2">
+                <a href="https://www.apra.gov.au/practice-guides/apg-223" target="_blank" rel="noopener noreferrer" className="transition-colors underline underline-offset-2">
                   APRA Guidance Updates
                 </a>
               </li>

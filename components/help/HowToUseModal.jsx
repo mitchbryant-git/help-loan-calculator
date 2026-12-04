@@ -5,9 +5,9 @@ import { ListChecks, X } from 'lucide-react';
 
 const steps = [
   ['Enter your starting point', 'Add your current HELP debt and repayment income. Repayment income can be different from salary, so use your best annual estimate.'],
-  ['Set the assumptions', 'Adjust income growth, indexation, first working financial year and age only if you have a better planning assumption.'],
-  ['Read the baseline result', 'Start with the estimated payoff financial year, total repaid, indexation and compulsory repayment before adding extra complexity.'],
-  ['Test real-life changes', 'Use What could change? to add an extra repayment, promotion, career break or pay reduction.'],
+  ['Set the assumptions', 'Income growth is how fast your income rises. Threshold growth estimates how fast the repayment starting point rises. Debt indexation changes the debt itself. Each can be adjusted separately.'],
+  ['Read the baseline result', 'Check whether the debt clears in the 50 years shown, and look at the repayment and indexation amounts to see why.'],
+  ['Test real-life changes', 'Use What could change? to add an extra repayment, percentage pay rise, specific future income, career break or pay reduction.'],
   ['Inspect the path', 'Compare the timeline, then open the financial year breakdown when you want the annual detail.'],
   ['Check the evidence', 'Read the method, assumptions and official sources before using the estimate to support a decision.'],
 ];

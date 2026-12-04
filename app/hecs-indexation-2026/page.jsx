@@ -78,7 +78,7 @@ export default function GuideIndexation2026() {
           {/* Section: What Just Happened */}
           <GuideChapter section={sections[0]} index={0}>
             <p className="lede leading-relaxed">
-              On 1 June 2026, the ATO indexed every HELP balance that had been outstanding for more than 11 months by <strong>2.8%</strong>. That's the lowest rate since 2021, and it continues the slide from the 7.1% shock of 2023.
+              On 1 June 2026, the ATO indexed the portion of HELP debt that had been unpaid for more than 11 months at <strong>2.8%</strong>. That's the lowest rate since 2021, and it continues the slide from the 7.1% shock of 2023.
             </p>
             <p className="leading-relaxed">
               No interest. No invoice. Your balance just quietly grew. Here's what that actually cost.
@@ -90,7 +90,7 @@ export default function GuideIndexation2026() {
             <GuidePanel kind="example" title="Indexation added at 2.8%">
               <div className="example-figures" aria-hidden="true"><span>$20,000 <b>+$560</b></span><span>$30,000 <b>+$840</b></span><span>$50,000 <b>+$1,400</b></span></div>
               <p className="leading-relaxed">
-              A <strong>$20,000</strong> debt grew by <strong>$560</strong>. A <strong>$30,000</strong> debt grew by <strong>$840</strong>. A <strong>$50,000</strong> debt grew by <strong>$1,400</strong>. Check your exact balance in myGov under the ATO section, the indexation line will be itemised.
+              If each balance was fully eligible for indexation, a <strong>$20,000</strong> debt grew by <strong>$560</strong>. A <strong>$30,000</strong> debt grew by <strong>$840</strong>. A <strong>$50,000</strong> debt grew by <strong>$1,400</strong>. Check your ATO loan account in myGov to see the indexation applied to your balance.
             </p>
             </GuidePanel>
           </GuideChapter>
@@ -98,7 +98,7 @@ export default function GuideIndexation2026() {
           {/* Section: Why the Rate Came Down */}
           <GuideChapter section={sections[2]} index={2}>
             <p className="leading-relaxed">
-              Since the Universities Accord reforms, indexation is the <strong>lower of CPI or WPI</strong> for the year, a rule backdated to 1 June 2023. That cap is doing its job: when prices ran ahead of wages in 2023, debts could no longer grow faster than pay packets.
+              Since the Universities Accord reforms, indexation is the <strong>lower of CPI or WPI</strong> for the year, a rule backdated to 1 June 2023. That meant a lower rate when prices rose faster than the national wage index in 2023. It doesn’t mean the rate tracks your own pay.
             </p>
           </GuideChapter>
 
@@ -115,7 +115,7 @@ export default function GuideIndexation2026() {
           {/* Section: Missed the Window? */}
           <GuideChapter section={sections[4]} index={4}>
             <p className="leading-relaxed">
-              Voluntary repayments only beat indexation if they <strong>clear</strong> before 1 June. The ATO doesn't count a payment until the money lands, and BPAY can take a few business days. The 2027 rate will be announced in late May 2027 once the March quarter CPI and WPI numbers are in. If you're planning a lump sum, aim for the third week of May at the latest.
+              A voluntary repayment can reduce the balance that gets indexed if the ATO processes it before 1 June. Allow time for processing and check the ATO’s current instructions. The calculator’s future indexation rate is an assumption, not the published rate for 2027.
             </p>
             <p className="leading-relaxed">
               Want to see what a voluntary repayment actually does to your payoff date?{' '}

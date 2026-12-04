@@ -83,13 +83,13 @@ export default function GuideRepaymentThresholds2026() {
             <GuidePanel title="Repayment rates" detail="FY 2026–27"><table><thead><tr><th scope="col">Repayment Income</th><th scope="col">Rate</th></tr></thead><tbody>{REPAYMENT_BANDS.map(band => <tr key={band.id}><th scope="row">{band.rangeLabel}</th><td>{band.calcLabel}</td></tr>)}</tbody></table></GuidePanel>
 
             <p className="leading-relaxed">
-              Your repayment income isn't just your salary. The ATO adds your taxable income, reportable fringe benefits, total net investment losses, and reportable super contributions. Worth remembering if you salary package.
+              Your repayment income isn't just your salary. The ATO uses your taxable income plus reportable fringe benefits, total net investment losses, reportable super contributions and exempt foreign employment income. Worth remembering if you salary package.
             </p>
           </GuideChapter>
 
           {/* Section: What This Looks Like in Real Money */}
           <GuideChapter section={sections[2]} index={2}>
-            <GuidePanel kind="example" title="Three incomes. Three repayments.">
+            <GuidePanel kind="example" title="Three repayment incomes. Three repayments.">
               <div className="example">
                 <div className="example-income">Earning <strong>$72,000:</strong></div>
                 <div className="example-numbers" aria-hidden="true"><div><span>For the year</span><b>$370.80</b></div><div><span>About per month</span><b>$31</b></div></div>
@@ -111,7 +111,7 @@ export default function GuideRepaymentThresholds2026() {
           {/* Section: Why the Threshold Moved */}
           <GuideChapter section={sections[3]} index={3}>
             <p className="leading-relaxed">
-              The threshold rises most years in line with wage growth, so the line between paying nothing and paying something keeps pace with typical incomes. It moved from $67,000 in 2025-26 to $69,528 this year: on $80,000, that shift alone is worth $379.20 less in compulsory repayments than the same salary would have paid last year, with no pay rise involved.
+              The repayment threshold is indexed using national average weekly earnings, not your own pay or the rate added to your debt. It moved from $67,000 in 2025-26 to $69,528 in 2026-27. At the same $80,000 repayment income, that means $379.20 less in compulsory repayments for 2026-27.
             </p>
             <div className="threshold-compare" aria-hidden="true"><div><span>2025–26</span><strong>$67,000</strong></div><div className="compare-arrow"><ArrowRight size={18} /></div><div><span>2026–27</span><strong>$69,528</strong></div></div>
             <p className="leading-relaxed">
@@ -122,15 +122,15 @@ export default function GuideRepaymentThresholds2026() {
           {/* Section: The Catch */}
           <GuideChapter section={sections[4]} index={4}>
             <p className="leading-relaxed">
-              Smaller compulsory repayments mean your balance hangs around longer. And every year it's still there, it gets indexed. The 1 June 2026 indexation rate was 2.8%, so a $30,000 balance grew by $840 this year alone. Lower repayments now can quietly mean more indexation over the life of the loan.
+              Smaller compulsory repayments mean your balance hangs around longer. Indexation applies on 1 June to debt that has been unpaid for more than 11 months. At the confirmed 1 June 2026 rate of 2.8%, a $30,000 eligible balance would grow by $840. Lower repayments now can quietly mean more indexation over the life of the loan.
             </p>
             <GuideNumbers rows={{ title: "1 June 2026 indexation", items: [["Starting balance", "$30,000"], ["Indexation rate", "2.8%"], ["Added to debt", "+$840"]] }} />
             <p className="leading-relaxed">
-              That's not a reason to panic. It's a reason to know your timeline. <strong>Want to see exactly when you'll be debt free?</strong>{' '}
+              That's not a reason to panic. It's a reason to know your timeline. <strong>Want to estimate when you might be debt free?</strong>{' '}
               <a href="https://allthatsnext.com/hecs-debt-calculator" className="transition-colors font-bold underline underline-offset-2">
                 Use the HECS Debt Calculator →
               </a>{' '}
-              Model a pay rise, a voluntary repayment, or a gap year and watch the payoff date move.
+              Model a pay rise, a voluntary repayment or a gap year. The calculator uses published thresholds where available and lets you adjust estimated threshold growth for future years.
             </p>
             <div className="article-cta"><div><h3>See what changes when life changes.</h3><p>Explore your own HECS repayment timeline.</p></div><GuideAction href="/#calculator">Start planning</GuideAction></div>
           </GuideChapter>
@@ -138,13 +138,13 @@ export default function GuideRepaymentThresholds2026() {
           {/* Section: Where This Info Comes From */}
           <GuideChapter section={sections[5]} index={5}>
             <p className="leading-relaxed">
-              The 2026-27 threshold and rates are sourced from the{' '}
+              The 2026-27 thresholds are published by the{' '}
               <a href={ATO_RATES_URL} target="_blank" rel="noopener noreferrer" className="transition-colors underline underline-offset-2">
                 Australian Taxation Office
               </a>{' '}and{' '}
               <a href={STUDY_ASSIST_REPAYMENTS_URL} target="_blank" rel="noopener noreferrer" className="transition-colors underline underline-offset-2">
                 Study Assist
-              </a>. Indexation rates are published by the{' '}
+              </a>. The table uses the statutory calculation, which keeps the $9,028.35 carried into the second marginal band. The ATO table displays $9,028, so its worked examples can differ by 35 cents in that band. Indexation rates are published by the{' '}
               <a href={ATO_INDEXATION_URL} target="_blank" rel="noopener noreferrer" className="transition-colors underline underline-offset-2">
                 ATO here
               </a>.

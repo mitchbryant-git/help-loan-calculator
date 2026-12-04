@@ -5,7 +5,7 @@ import { formatFinancialYear } from './financialYear';
 import { useCallback, useRef, useState } from 'react';
 import { Check, Copy, Download, Share2, X } from 'lucide-react';
 
-import { FINANCIAL_YEAR, formatCurrency } from '../../lib/hecsRates';
+import { formatCurrency } from '../../lib/hecsRates';
 import { buildShareUrl } from '../../lib/help/share-plan.mjs';
 
 function scenarioLabels(events) {
@@ -13,6 +13,10 @@ function scenarioLabels(events) {
     ...events.promotions.map((event, index) => ({
       id: `promotion-${event.year}-${index}`,
       label: `Income +${event.percent}% in ${formatFinancialYear(event.year)}`,
+    })),
+    ...(events.incomeChanges ?? []).map((event, index) => ({
+      id: ['income', event.year, index].join('-'),
+      label: 'Income set to ' + formatCurrency(event.income) + ' in ' + formatFinancialYear(event.year),
     })),
     ...events.voluntary.map((event, index) => ({
       id: `voluntary-${event.year}-${index}`,
@@ -52,6 +56,7 @@ export default function ShareResult({
   voluntary,
   breaks,
   reductions,
+  incomeChanges = [],
   timelineData,
   totalPaid,
   totalIndexation,
@@ -64,26 +69,27 @@ export default function ShareResult({
   const cardRef = useRef(null);
   const closeButtonRef = useRef(null);
   const dialogRef = useRef(null);
-  const events = { promotions, voluntary, breaks, reductions };
+  const events = { promotions, voluntary, breaks, reductions, incomeChanges };
   const scenarios = scenarioLabels(events);
   const handleClose = useCallback(() => {
     setStatus('');
     onClose();
   }, [onClose]);
 
-  usePrecisionDialog(open, handleClose, dialogRef, closeButtonRef);
+  const canShare = open && inputs.projectionModel !== 'legacy';
+  usePrecisionDialog(canShare, handleClose, dialogRef, closeButtonRef);
 
-  if (!open) return null;
+  if (!canShare) return null;
 
   const url = buildShareUrl(inputs, events);
   const noDebt = Number(inputs.startingDebt) === 0;
   const year = noDebt ? '' : formatFinancialYear(finalYear);
   const remaining = timelineData.at(-1)?.endBalance ?? 0;
   const result = {
-    duration: noDebt ? 'No debt' : isDebtFree ? `${timelineData.length} ${timelineData.length === 1 ? 'year' : 'years'}` : 'Not cleared',
+    duration: noDebt ? 'No debt' : isDebtFree ? `${timelineData.length} ${timelineData.length === 1 ? 'year' : 'years'}` : 'Not paid off',
     description: noDebt ? 'There is no balance to project.' : isDebtFree
       ? `Estimated payoff in FY ${year}${finalAge ? ',' : '.'}`
-      : `About ${formatCurrency(remaining)} remains at the end of the modelled period.`,
+      : `About ${formatCurrency(remaining)} remains at the end of the 50-year projection.`,
     ageLine: isDebtFree && finalAge ? `around age ${finalAge}.` : '',
     yearLabel: isDebtFree ? 'Payoff FY' : noDebt ? 'Projection' : 'Last modelled FY',
     yearValue: noDebt ? 'Not needed' : year,
@@ -93,7 +99,7 @@ export default function ShareResult({
       ['c', 'Total repaid', formatCurrency(totalPaid)],
       ['d', 'Indexation added', formatCurrency(totalIndexation)],
     ],
-    settings: inputs.projectionModel === 'indexed' ? `Threshold growth ${inputs.thresholdGrowth}%` : `Frozen ${FINANCIAL_YEAR}`,
+    settings: 'Threshold growth ' + inputs.thresholdGrowth + '%',
   };
 
   const handleShare = async () => {

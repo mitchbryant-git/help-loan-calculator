@@ -103,20 +103,20 @@ export default function GuideIndexation() {
           {/* Section: HECS Doesn't Charge Interest */}
           <GuideChapter section={sections[0]} index={0}>
             <p className="lede leading-relaxed">
-              This is the part that catches people off guard. HECS-HELP loans are technically "interest-free," but they're not cost-free. Every year on 1 June, your remaining debt is <strong>indexed</strong>, which means it gets adjusted upward to keep pace with the cost of living.
+              This is the part that catches people off guard. HECS-HELP loans are technically "interest-free," but they're not cost-free. On 1 June each year, the part of your debt that has been unpaid for more than 11 months is <strong>indexed</strong>. The rate uses the lower of two national measures: prices or wages.
             </p>
             <p className="leading-relaxed">
-              Think of it this way: if you owe $30,000 and the indexation rate is 2.8% (the confirmed 1 June 2026 rate), your debt grows by $840 that year, even if you haven't spent a cent more on uni. If you're not earning enough to make compulsory repayments yet, your balance just keeps climbing.
+              Think of it this way: if you have $30,000 of eligible debt and the indexation rate is 2.8% (the confirmed 1 June 2026 rate), your debt grows by $840 that year, even if you haven't spent a cent more on uni. If your repayment income is below the threshold and you make no voluntary repayments, positive indexation can grow the balance.
             </p>
           </GuideChapter>
 
           {/* Section: Why This Hits Harder */}
           <GuideChapter section={sections[1]} index={1}>
             <p className="leading-relaxed">
-              Here's where it gets real. The repayment threshold is currently ${REPAYMENT_THRESHOLD.toLocaleString('en-AU')}. That's often framed as a positive: "you don't pay anything until you earn about $70k!" And in the short term, it's true. Less pressure on your pay while you're getting established.
+              Here's where it gets real. The 2026-27 repayment threshold is ${REPAYMENT_THRESHOLD.toLocaleString('en-AU')}. It changes separately from the rate applied to your debt. That's often framed as a positive: “you don’t have to make compulsory repayments until your repayment income passes that amount” And in the short term, it's true. Less pressure on your pay while you're getting established.
             </p>
             <p className="leading-relaxed">
-              But every year you earn below that threshold, <strong>your debt grows and nothing is being paid off</strong>. Indexation doesn't wait for you to start earning.
+              If you earn below the threshold, there’s no compulsory repayment. Eligible debt can still grow when indexation is positive and you don’t make voluntary repayments.
             </p>
             <p className="leading-relaxed">Let's look at what that actually means:</p>
             <div className="guide-example-note"><p className="leading-relaxed">
@@ -155,7 +155,7 @@ export default function GuideIndexation() {
               Indexation used to be based purely on the <strong>Consumer Price Index (CPI)</strong>, which measures how much everyday prices have gone up. When inflation spiked in 2022-23, HECS indexation spiked with it, and a lot of people saw their debt jump by thousands of dollars overnight.
             </p>
             <p className="leading-relaxed">
-              That caused a massive backlash, and in late 2024, the government passed new legislation. Now, the indexation rate is the <strong>lower of CPI or the Wage Price Index (WPI)</strong>. The logic is simple: your debt should never grow faster than wages.
+              That caused a massive backlash, and in late 2024, the government passed new legislation. Now, the indexation rate is the <strong>lower of CPI or the Wage Price Index (WPI)</strong>. That links debt indexation to national price and wage measures, not to your own income growth.
             </p>
             <p className="leading-relaxed">
               This change was <strong>backdated to 1 June 2023</strong>, which meant the 7.1% rate from that year was retroactively reduced to 3.2%. The 2024 rate dropped from 4.7% to 4.0%.
@@ -193,7 +193,7 @@ export default function GuideIndexation() {
 
             <p className="text-sm italic leading-relaxed">
               Source:{' '}
-              <a href="https://www.ato.gov.au/tax-rates-and-codes/study-and-training-support-loans-indexation-rates" target="_blank" rel="noopener noreferrer" className="transition-colors underline underline-offset-2">
+              <a href="https://www.ato.gov.au/tax-rates-and-codes/study-and-training-loan-indexation-rates" target="_blank" rel="noopener noreferrer" className="transition-colors underline underline-offset-2">
                 Australian Taxation Office
               </a>
             </p>
@@ -214,7 +214,7 @@ export default function GuideIndexation() {
               <a href="https://allthatsnext.com/hecs-debt-calculator" className="transition-colors font-bold underline underline-offset-2">
                 Use the HECS Debt Calculator →
               </a>{' '}
-              Adjust the indexation rate, change your starting salary, and watch how the numbers shift year by year.
+              Adjust debt indexation, your starting repayment income or estimated future threshold growth to see how the projection changes year by year.
             </p>
           </GuideChapter>
 
@@ -222,7 +222,7 @@ export default function GuideIndexation() {
           <GuideChapter section={sections[6]} index={6}>
             <p className="leading-relaxed">
               Indexation rates are published by the{' '}
-              <a href="https://www.ato.gov.au/tax-rates-and-codes/study-and-training-support-loans-indexation-rates" target="_blank" rel="noopener noreferrer" className="transition-colors underline underline-offset-2">
+              <a href="https://www.ato.gov.au/tax-rates-and-codes/study-and-training-loan-indexation-rates" target="_blank" rel="noopener noreferrer" className="transition-colors underline underline-offset-2">
                 Australian Taxation Office
               </a>. Information on the CPI/WPI cap is from the{' '}
               <a href="https://www.education.gov.au/helpestimator" target="_blank" rel="noopener noreferrer" className="transition-colors underline underline-offset-2">

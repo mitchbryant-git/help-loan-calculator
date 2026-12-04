@@ -82,14 +82,14 @@ export default function GuideHecsVsFeeHelp() {
           {/* Section: More Than One Type */}
           <GuideChapter section={sections[0]} index={0}>
             <p className="lede leading-relaxed">
-              When people say "HECS," they usually mean any student loan from the government. But there are actually two main loan types, and which one you get makes a big difference to how much debt you end up with.
+              When people say "HECS," they usually mean any student loan from the government. There are several HELP loans. Two cover higher-education course fees, and which one you can use depends on the type of place you’re offered.
             </p>
           </GuideChapter>
 
           {/* Section: HECS-HELP */}
           <GuideChapter section={sections[1]} index={1}>
             <p className="leading-relaxed">
-              This is what most students get. It's for <strong>Commonwealth Supported Places (CSPs)</strong> at public universities, where the government subsidises a large chunk of your tuition. You only pay the leftover portion, called the "student contribution."
+              This is what most students get. It’s for eligible students in <strong>Commonwealth Supported Places (CSPs)</strong>, where the government subsidises a large chunk of your tuition. You only pay the leftover portion, called the "student contribution."
             </p>
             <p className="leading-relaxed">Check the student contribution for your actual course before you enrol.</p>
           </GuideChapter>
@@ -99,7 +99,7 @@ export default function GuideHecsVsFeeHelp() {
             <p className="leading-relaxed">
               This is for students who <strong>don't</strong> have a Commonwealth Supported Place. That usually means you're at a private university (like Bond or Torrens) or doing a postgraduate degree at a public uni that doesn't offer CSPs for that course.
             </p>
-            <p className="leading-relaxed">With FEE-HELP, you pay the full tuition cost. Check the fees for your actual course.</p>
+            <p className="leading-relaxed">There’s no Commonwealth tuition subsidy for a full-fee place. If you’re eligible, FEE-HELP can cover all or part of those fees, subject to your available HELP balance. Check the fees for your actual course.</p>
           </GuideChapter>
 
           {/* Section: Same Degree, Very Different Debt */}

@@ -11,6 +11,18 @@ import {
 
 const sources = [
   {
+    label: 'Act',
+    title: 'Higher Education Support Act 2003',
+    href: 'https://www.legislation.gov.au/C2004A01234/latest/text',
+    detail: 'HELP repayment and threshold indexation, sections 154-20 and 154-25',
+  },
+  {
+    label: 'ABS',
+    title: 'ABS: Average Weekly Earnings',
+    href: 'https://www.abs.gov.au/statistics/labour/earnings-and-working-conditions/average-weekly-earnings-australia/nov-2025',
+    detail: 'Table 3 earnings series used to estimate future threshold growth',
+  },
+  {
     label: 'Study Assist',
     title: 'Study Assist: Loan repayments',
     href: STUDY_ASSIST_REPAYMENTS_URL,
@@ -42,7 +54,7 @@ export default function MethodAndSources({ indexationRate, wageGrowth, threshold
             {[
               [SlidersHorizontal, 'Start with your inputs', 'Start with the HELP balance and repayment income you expect in your chosen first financial year.'],
               [ChartLine, 'Project each financial year', `Income grows by your chosen ${wageGrowth}% assumption. Extra repayments and life events are applied, then ${indexationRate}% indexation and the estimated compulsory repayment.`],
-              [Flag, 'Stop when the balance reaches zero', 'The table and timeline show the resulting annual path for up to 50 years. Calculations retain cents internally; the interface rounds to whole dollars.'],
+              [Flag, 'Stop when the balance reaches zero', 'The table and timeline show the resulting annual path for up to 50 years. Totals are shown to the nearest dollar; first-year detail can show cents.'],
             ].map(([Icon, title, copy]) => (
               <li key={title} className="flex gap-3">
                 <span className="precision-method-step-key"><Icon size={17} aria-hidden="true" /></span>
@@ -66,8 +78,8 @@ export default function MethodAndSources({ indexationRate, wageGrowth, threshold
               : <li>Published ATO thresholds are used for 2025–26 and 2026–27. After that, we model threshold growth of {thresholdGrowth}% a year using the current statutory method, not future ATO figures. The current marginal rates are assumed to continue.</li>}
             <li>Income growth applies to your repayment income. Threshold growth moves the income cut-offs. Debt indexation applies to the remaining eligible loan balance. These are separate assumptions.</li>
             <li>Use the debt and income you expect in your chosen first year. The calculator does not adjust those starting figures for earlier years or show today’s-dollar values.</li>
-            <li>The indexation rate is a planning assumption. The real rate changes each year.</li>
-            <li>Timing is simplified to one annual cycle. Real balances, withholding and tax assessments can differ. A financial year runs from 1 July to 30 June. The ATO assesses compulsory repayments after you lodge your tax return; amounts withheld from your pay do not directly reduce your loan during the year. Eligible debt is indexed on 1 June. The estimated payoff FY is the modelled income year, not a promise that the debt is cleared by 30 June.</li>
+            <li>The 3.1% default for projected thresholds is based on Australian average weekly earnings growth from 2015 to 2025, not a forecast. Debt indexation has its own adjustable assumption. The actual rate changes each year.</li>
+            <li>Timing is simplified to one annual cycle. Real balances, withholding and tax assessments can differ. A financial year runs from 1 July to 30 June. The ATO assesses compulsory repayments after you lodge your tax return; amounts withheld from your pay do not directly reduce your loan during the year. Debt outstanding for more than 11 months is indexed on 1 June. The estimated payoff FY is the modelled income year, not a promise that the debt is cleared by 30 June.</li>
             <li>Repayment income can include more than salary, including reportable benefits, investment losses and reportable super contributions.</li>
           </ul>
           <p className="mt-5 border-t border-white/10 pt-4 font-instrument text-xs leading-relaxed text-white/48">

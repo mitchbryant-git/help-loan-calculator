@@ -22,6 +22,11 @@ const EVENT_TYPES = {
     colour: '#0068D8',
     symbol: 'II',
   },
+  incomeChange: {
+    label: 'Set new income',
+    colour: '#F8D018',
+    symbol: '$',
+  },
   reduction: {
     label: 'Pay reduction',
     colour: '#F84878',
@@ -29,12 +34,17 @@ const EVENT_TYPES = {
   },
 };
 
+function thresholdLabel(status) {
+  return status === 'published' ? 'published' : 'estimated';
+}
+
 function repaymentFor(row) {
   return (row?.compulsory || 0) + (row?.voluntary || 0);
 }
 
 function eventDescription(kind, event) {
   if (kind === 'voluntary') return `${formatCurrency(event.amount)} extra repayment`;
+  if (kind === 'incomeChange') return 'New income: ' + formatCurrency(event.income);
   if (kind === 'promotion') return `Income increased ${event.percent}%`;
   if (kind === 'break') {
     const duration = Number(event.duration);
@@ -82,8 +92,8 @@ const TimelineChart = dynamic(
               </div>
             ) : null}
             <div>
-              <dt>Income</dt>
-              <dd>{formatCurrency(row.taxableIncome || 0)}</dd>
+              <dt>Repayment income</dt>
+              <dd>{row.afterPayoff ? 'Not modelled' : formatCurrency(row.taxableIncome || 0)}</dd>
             </div>
             <div>
               <dt>Repaid</dt>
@@ -91,7 +101,7 @@ const TimelineChart = dynamic(
             </div>
           </dl>
 
-          {row.thresholds ? <p className="timeline-tooltip__events">HELP threshold: {formatCurrency(row.thresholds.lower)} ({row.thresholds.status})</p> : null}
+          {row.thresholds ? <p className="timeline-tooltip__events">HELP threshold: {formatCurrency(row.thresholds.lower)} ({thresholdLabel(row.thresholds.status)})</p> : null}
           {row.events?.length ? (
             <ul className="timeline-tooltip__events" aria-label="Life events this year">
               {row.events.map((event) => (
@@ -162,7 +172,7 @@ const TimelineChart = dynamic(
         >
           <AreaChart
             data={data}
-            margin={{ top: 10, right: 30, left: -14, bottom: 3 }}
+            margin={{ top: 10, right: 30, left: 1, bottom: 3 }}
             onClick={activatePoint}
             onMouseMove={activatePoint}
             onTouchMove={activatePoint}
@@ -278,6 +288,7 @@ export default function Timeline({
   baseTimelineData,
   breaks,
   promotions,
+  incomeChanges = [],
   reductions,
   voluntary,
   hasLifeEvents,
@@ -297,6 +308,13 @@ export default function Timeline({
       year: Number(event.year),
       description: eventDescription('promotion', event),
     })),
+    ...incomeChanges.map((event, index) => ({
+      ...EVENT_TYPES.incomeChange,
+      id: ['income', event.year, index].join('-'),
+      kind: 'incomeChange',
+      year: Number(event.year),
+      description: eventDescription('incomeChange', event),
+    })),
     ...breaks.map((event, index) => ({
       ...EVENT_TYPES.break,
       id: `break-${event.startYear}-${index}`,
@@ -311,7 +329,7 @@ export default function Timeline({
       year: Number(event.year),
       description: eventDescription('reduction', event),
     })),
-  ], [breaks, promotions, reductions, voluntary]);
+  ], [breaks, incomeChanges, promotions, reductions, voluntary]);
 
   const eventsByYear = useMemo(() => {
     const grouped = new Map();
@@ -345,8 +363,9 @@ export default function Timeline({
       return {
         year,
         age: baseline?.age,
-        taxableIncome: baseline?.taxableIncome ?? 0,
+        afterPayoff: true,
         thresholds: baseline?.thresholds,
+        indexation: 0,
         compulsory: 0,
         voluntary: 0,
         endBalance: 0,
@@ -380,7 +399,7 @@ export default function Timeline({
   const finalRow = timelineData[timelineData.length - 1];
   const [activeYear, setActiveYear] = useState(finalRow?.year);
 
-  const activeRow = data.find((row) => row.year === activeYear) || finalRow;
+  const activeRow = data.find((row) => row.year === activeYear) || data.find((row) => row.year === finalRow?.year);
   const activeEvents = activeRow?.events || [];
   const activeRepayment = repaymentFor(activeRow);
   const yearDifference = hasLifeEvents ? baseTimelineData.length - timelineData.length : 0;
@@ -420,6 +439,8 @@ export default function Timeline({
         detail={<><span className="precision-timeline-desktop-detail">Touch or hover the chart to inspect any financial year.</span><span className="precision-timeline-mobile-detail">Tap the chart to explore a financial year.</span></>}
         extra={payoffDate('precision-payoff-fy precision-timeline-desktop-payoff')} />
 
+      {payoffDate('precision-payoff-fy precision-timeline-mobile-payoff')}
+
       <div className="timeline-console__body precision-insert precision-chart-insert">
         <dl className="timeline-console__hud precision-chart-readout" aria-label={`Projection details for ${formatFinancialYear(activeRow.year)}`}>
           <div><dt>Selected financial year</dt><dd>{formatFinancialYear(activeRow.year)}</dd>{activeRow.age ? <small>Age {activeRow.age}</small> : null}</div>
@@ -427,10 +448,17 @@ export default function Timeline({
           <div><dt>Balance remaining</dt><dd>{formatCurrency(activeRow.endBalance)}</dd></div>
         </dl>
 
-        <dl className="precision-chart-touch-details" aria-label="More about the selected year">
-          <div><dt>Repayment income</dt><dd>{formatCurrency(activeRow.taxableIncome || 0)}</dd></div>
-          {activeRow.thresholds ? <div><dt>HELP threshold ({activeRow.thresholds.status})</dt><dd>{formatCurrency(activeRow.thresholds.lower)}</dd></div> : null}
-          {activeRow.voluntaryNotApplied > 0 ? <div><dt>Extra amount not applied</dt><dd>{formatCurrency(activeRow.voluntaryNotApplied)}</dd></div> : null}
+        <dl className="precision-chart-touch-details precision-chart-year-metrics" aria-label="More about the selected year">
+          {activeRow.afterPayoff ? <div><dt>Current path</dt><dd>Balance already cleared</dd></div> : (
+            <>
+              <div><dt>Repayment income</dt><dd>{formatCurrency(activeRow.taxableIncome || 0)}</dd></div>
+              {activeRow.thresholds ? <div><dt>Minimum threshold</dt><dd>{formatCurrency(activeRow.thresholds.lower)} <small>({thresholdLabel(activeRow.thresholds.status)})</small></dd></div> : null}
+              <div><dt>Indexation</dt><dd>{formatCurrency(activeRow.indexation)}</dd></div>
+              <div><dt>Compulsory repayment</dt><dd>{formatCurrency(activeRow.compulsory)}</dd></div>
+              {activeRow.voluntary > 0 ? <div><dt>Voluntary repayment</dt><dd>{formatCurrency(activeRow.voluntary)}</dd></div> : null}
+              {activeRow.voluntaryNotApplied > 0 ? <div><dt>Extra amount not applied</dt><dd>{formatCurrency(activeRow.voluntaryNotApplied)}</dd></div> : null}
+            </>
+          )}
           {activeRow.baseBalance !== undefined ? (
             <div><dt>Original path balance</dt><dd>{formatCurrency(activeRow.baseBalance)}</dd></div>
           ) : null}
@@ -472,8 +500,6 @@ export default function Timeline({
             <span><i className="timeline-console__line timeline-console__line--current" /> Current path</span>
             {hasLifeEvents ? <span><i className="timeline-console__line timeline-console__line--baseline" /> Original path</span> : null}
           </div>
-
-          {payoffDate('precision-payoff-fy precision-timeline-mobile-payoff')}
 
           {legendEvents.length ? (
             <div className="timeline-console__event-legend" aria-label="Life event markers">

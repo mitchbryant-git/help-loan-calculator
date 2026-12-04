@@ -1,0 +1,72 @@
+.precision-income-mode {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  margin: 5px 0 9px;
+}
+
+.precision-income-mode button,
+.precision-income-conflict button {
+  min-height: 44px;
+  padding: 8px 5px;
+  border: 1px solid #11141140;
+  border-radius: 8px;
+  background: #f8f1e8;
+  color: var(--mb-ink);
+  box-shadow: inset 0 1px 1px #fff;
+  font: 750 12px/1.25 var(--font-instrument-sans), Arial, sans-serif;
+}
+
+.precision-income-mode button[aria-pressed='true'],
+.precision-income-conflict button[data-primary] {
+  border-color: #9c7d11;
+  background: var(--mb-yellow);
+  box-shadow: inset 0 2px 3px #11141130;
+}
+
+.precision-income-mode button:focus-visible,
+.precision-income-conflict button:focus-visible {
+  outline: 2px solid var(--mb-blue);
+  outline-offset: 2px;
+}
+
+.precision-income-note {
+  margin: 4px 0 9px;
+  color: #605a52;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.precision-income-conflict {
+  margin: 0 0 10px;
+  padding: 12px;
+  border: 1px solid #a8998c;
+  border-radius: 11px;
+  background: #f9f4ef;
+  box-shadow: inset 0 2px 4px #11141129, 0 1px #ffffffaa;
+  color: var(--mb-ink);
+}
+
+.precision-income-conflict h3 {
+  font-weight: 800;
+}
+
+.precision-income-conflict p {
+  margin: 3px 0 8px;
+  font-size: 13px;
+}
+
+.precision-income-conflict__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.precision-income-conflict button {
+  padding-inline: 10px;
+}
+
+/* The fixed-income action can use both field tracks without stretching the button. */
+.precision-income-mode ~ .precision-event-form .precision-add-event {
+  grid-column: 1 / -1;
+}

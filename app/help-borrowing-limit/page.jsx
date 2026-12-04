@@ -72,9 +72,9 @@ export default function GuideBorrowingLimit() {
             <p className="leading-relaxed">In 2026, the limits are:</p>
             <div className="guide-example-note"><ul className="list-disc list-inside leading-relaxed space-y-2 pl-2">
               <li><strong>$129,883</strong> for most students</li>
-              <li><strong>$186,544</strong> for students studying medicine, dentistry, veterinary science, or certain aviation courses</li>
+              <li><strong>$186,544</strong> for eligible courses in medicine, dentistry, veterinary science or aviation</li>
             </ul></div>
-            <p className="leading-relaxed">It includes FEE-HELP, VET loans and HECS-HELP study with a census date from 1 January 2020. Some loans and fees do not count. Check your available balance on myHELPbalance before you enrol.</p>
+            <p className="leading-relaxed">For 2027 census dates, the published limits are $134,558 for most students and $193,259 for eligible higher-limit courses. The limit includes FEE-HELP, VET loans and HECS-HELP study with a census date from 1 January 2020. Some loans and fees do not count. Check your available balance on myHELPbalance before you enrol.</p>
           </GuideChapter>
 
           {/* Section: What Happens When the Degree Costs More */}
@@ -94,7 +94,7 @@ export default function GuideBorrowingLimit() {
               One thing most people don't realise: the HELP loan limit is <strong>renewable</strong>. When you make repayments (compulsory or voluntary) toward your HELP debt, that amount gets added back to your available balance.
             </p>
             <p className="leading-relaxed">
-              So if you've borrowed $50,000 and repaid $10,000, your available balance goes back up to $89,883. This means if you want to study again later in life, you can re-access that borrowing capacity.
+              For example, under the 2026 general limit of $129,883, if you’ve borrowed $50,000 that counts towards the limit and repaid $10,000, your available balance goes back up to $89,883 once the repayment is reported. This means if you want to study again later in life, you can re-access that borrowing capacity.
             </p>
             <p className="leading-relaxed">
               This only applies to repayments made from the 2019-20 income year onward.
@@ -116,7 +116,7 @@ export default function GuideBorrowingLimit() {
           <GuideChapter section={sections[4]} index={4}>
             <ul className="list-disc list-inside leading-relaxed space-y-2 pl-2">
               <li>
-                <a href="https://www.studyassist.gov.au/financial-and-study-support/how-student-loans-work/help-loan-limit" target="_blank" rel="noopener noreferrer" className="transition-colors underline underline-offset-2">
+                <a href="https://www.studyassist.gov.au/loan-eligibility/your-borrowing-limit" target="_blank" rel="noopener noreferrer" className="transition-colors underline underline-offset-2">
                   Study Assist: HELP Loan Limit
                 </a>
               </li>

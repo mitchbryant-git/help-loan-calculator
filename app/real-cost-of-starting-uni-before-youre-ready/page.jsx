@@ -83,7 +83,7 @@ export default function GuideStartingEarly() {
               But here's a question worth sitting with: <strong>what does it actually cost if you start a degree and realise it's not right?</strong>
             </p>
             <p className="leading-relaxed">
-              Not in a vague "it'll be fine" way. In actual dollars, added to your HECS debt, indexed every year, and repaid over the next decade or more of your working life.
+              Not in a vague "it'll be fine" way. In actual dollars, added to your HELP debt and eligible for indexation before you’ve repaid it.
             </p>
             <p className="leading-relaxed">
               This guide isn't here to tell you whether to go to uni or take a gap year. That's your call. It's here to show you what the numbers look like so you can make that call with full visibility.
@@ -96,16 +96,16 @@ export default function GuideStartingEarly() {
               For Australian students in a Commonwealth Supported Place (CSP), the government covers a portion of your tuition. You pay the rest, known as the "student contribution." This amount depends on what you study.
             </p>
             <p className="leading-relaxed">
-              As a rough guide, here's what a full degree typically costs in student contributions (the part that becomes your HECS debt):
+              The maximum student contribution depends on the subjects you take. Here are examples of 2026 maximum rates for one equivalent full-time year of units in the same band:
             </p>
             <ul className="list-disc list-inside leading-relaxed space-y-2 pl-2">
-              <li><strong>Arts, humanities, education:</strong> ~$16,000 - $20,000 for a 3-year degree</li>
-              <li><strong>Science, engineering, IT:</strong> ~$30,000 - $40,000 for a 3-4 year degree</li>
-              <li><strong>Commerce, business, law:</strong> ~$40,000 - $55,000 for a 3-4 year degree</li>
-              <li><strong>Medicine, dentistry, vet science:</strong> $50,000+ over 4-6 years</li>
+              <li><strong>Education or nursing units:</strong> $4,738</li>
+              <li><strong>Science, engineering or computing units:</strong> $9,537</li>
+              <li><strong>Medicine, dentistry or veterinary science units:</strong> $13,558</li>
+              <li><strong>Commerce, law or many society and culture units:</strong> $17,399</li>
             </ul>
             <p className="text-sm italic leading-relaxed">
-              These are indicative ranges based on 2025 student contribution bands. Actual costs vary by university and degree structure. Check{' '}
+              These are unit-based caps, not quotes for a whole degree. Your cost depends on the units you choose, your study load and your provider’s fees. Check{' '}
               <a href="https://www.studyassist.gov.au/financial-and-study-support/commonwealth-supported-places/student-contribution-amounts" target="_blank" rel="noopener noreferrer" className="transition-colors underline underline-offset-2">
                 Study Assist
               </a>{' '}
@@ -116,44 +116,44 @@ export default function GuideStartingEarly() {
           {/* Scenario 1 */}
           <GuideChapter section={sections[2]} index={2}>
             <p className="leading-relaxed">
-              This is one of the most common outcomes. You start a degree, do a year, realise it's not for you, and switch to something else.
+              You start a degree, do a year, realise it's not for you, and switch to something else.
             </p>
             <p className="leading-relaxed">
-              Let's say you do one year of a Commerce degree (~$14,000 in HECS) before switching to IT. Depending on how many credits transfer, you might get some units recognised. But often, you're starting close to scratch.
+              Let's say you do one year of a Commerce degree (an illustrative $14,000 in HELP debt) before switching to IT. Depending on how many credits transfer, you might get some units recognised. But often, you're starting close to scratch.
             </p>
             <p className="leading-relaxed"><strong>The cost of that detour:</strong></p>
             <div className="guide-example-note"><ul className="list-disc list-inside leading-relaxed space-y-2 pl-2">
-              <li>~$14,000 in HECS from Year 1 that didn't contribute to your final degree</li>
-              <li>That $14,000 gets indexed every year while you finish your new degree and start earning</li>
-              <li>At 3% indexation over 5 years, that wasted year becomes ~$16,200 before you've repaid any of it</li>
+              <li>an illustrative $14,000 in HELP debt from Year 1 that didn't contribute to your final degree</li>
+              <li>That $14,000 can be indexed while you finish your new degree and start earning, once the debt is eligible for indexation</li>
+              <li>At an assumed 3% per year, five rounds of indexation on $14,000 with no repayments would bring it to about $16,230</li>
               <li>Plus your actual degree cost on top</li>
             </ul></div>
             <p className="leading-relaxed">
-              You're now carrying a larger debt that takes longer to pay off.
+              You’re now carrying a larger debt, which can take longer to pay off even if your income follows the same path.
             </p>
           </GuideChapter>
 
           {/* Scenario 2 */}
           <GuideChapter section={sections[3]} index={3}>
             <p className="leading-relaxed">
-              Some students don't switch. They stop entirely. According to government data, around 1 in 5 domestic students don't complete their degree. That doesn't make them failures. It means the degree wasn't right, or the timing wasn't right. But the HECS debt from the subjects they completed doesn't disappear.
+              Some students don't switch. They stop entirely. The government’s cohort data shows that some students leave without completing an award, and the proportion varies with the group and period tracked. That doesn't make them failures. It means the degree wasn't right, or the timing wasn't right. But the HECS debt from the subjects they completed doesn't disappear.
             </p>
             <p className="leading-relaxed">
-              If you complete one year of a Commerce degree and leave, you still owe ~$14,000. That debt gets indexed annually and you'll start repaying it once you earn above $69,528, regardless of whether you have a degree or not.
+              If you built up $14,000 of HELP debt in that year and then left, you’d still owe it. Eligible debt can be indexed annually. Compulsory repayments begin when your repayment income exceeds the threshold for that financial year ($69,528 in 2026-27), whether or not you finished the degree.
             </p>
           </GuideChapter>
 
           {/* Scenario 3 */}
           <GuideChapter section={sections[4]} index={4}>
             <p className="leading-relaxed">
-              What if you took a gap year, worked, saved some money, and figured out what you actually wanted to study? There's no financial penalty for starting uni at 19 instead of 18. Your HECS access doesn't expire. Your CSP eligibility doesn't change.
+              What if you took a gap year, worked, saved some money, and figured out what you actually wanted to study? Turning 19 doesn’t by itself make you ineligible for a Commonwealth supported place or HECS-HELP. Check your offer, eligibility and fees for the year you’d start.
             </p>
             <p className="leading-relaxed">What you gain:</p>
             <ul className="list-disc list-inside leading-relaxed space-y-2 pl-2">
-              <li><strong>A year of income</strong> (even at $50,000, that's $50,000 you wouldn't have had)</li>
+              <li><strong>A year to earn and possibly save money</strong>, depending on your work and living costs</li>
               <li><strong>Time to research</strong> what degree actually aligns with how you want to live</li>
               <li><strong>Clarity</strong> that reduces the chance of switching or dropping out</li>
-              <li><strong>A later start to your HECS debt</strong>, which means fewer years of indexation before you pay it off</li>
+              <li><strong>A later start to your HECS debt</strong>. It can also mean a later start to repayments, so it does not guarantee fewer years of indexation</li>
             </ul>
             <p className="leading-relaxed">What you trade off:</p>
             <ul className="list-disc list-inside leading-relaxed space-y-2 pl-2">
@@ -178,8 +178,8 @@ export default function GuideStartingEarly() {
             </p>
             <ul className="list-disc list-inside leading-relaxed space-y-2 pl-2">
               <li>Enter different debt amounts to compare a 3-year vs 4-year path</li>
-              <li>Use the <strong>gap year feature</strong> to see what happens if you delay repayments for a year</li>
-              <li>Adjust your expected income and see how it changes the payoff timeline</li>
+              <li>Use the <strong>career break feature</strong> to model a year with no repayment income after the projection starts</li>
+              <li>Adjust your expected income and future repayment threshold growth to see how they change the payoff estimate</li>
               <li>Add voluntary repayments to see how you could clear it faster</li>
             </ul>
             <p className="leading-relaxed">
@@ -193,7 +193,7 @@ export default function GuideStartingEarly() {
               Going to uni straight out of school is the right move for a lot of people. So is taking time to figure things out first. Neither path is wrong. The wrong move is making a $30,000-$50,000 decision without understanding the numbers behind it.
             </p>
             <p className="text-sm italic leading-relaxed">
-              This guide is for educational purposes only. It is not financial or career advice. Degree costs are indicative and based on 2025 student contribution bands published by{' '}
+              This guide is for educational purposes only. It is not financial or career advice. The example contribution amounts are based on 2026 unit rates. Check fee guidance from{' '}
               <a href="https://www.studyassist.gov.au" target="_blank" rel="noopener noreferrer" className="transition-colors underline underline-offset-2">
                 Study Assist
               </a>. Always check with your specific university for exact fees.

@@ -20,20 +20,20 @@ const faqs = [
       <>
         <p>HELP is the Australian Government&apos;s overall student-loan system. HECS-HELP is the most common loan within it, used for student contributions in Commonwealth Supported Places.</p>
         <p className="mt-3">Other types include FEE-HELP for eligible full-fee study, SA-HELP for student services and amenities fees, and OS-HELP for eligible overseas study expenses. These balances form part of your accumulated HELP debt and use the same compulsory-repayment system.</p>
-        <a href="https://www.studyassist.gov.au/helping-you-understand/how-student-loans-work" target="_blank" rel="noopener noreferrer" className={`${linkClass} mt-3 inline-block`}>See how student loans work on Study Assist</a>
+        <a href="https://www.studyassist.gov.au/financial-and-study-support/how-student-loans-work" target="_blank" rel="noopener noreferrer" className={`${linkClass} mt-3 inline-block`}>See how student loans work on Study Assist</a>
       </>
     ),
   },
   {
     q: 'When do I start repaying my HELP debt?',
     a: (
-      <p>You start making compulsory repayments when your repayment income exceeds <strong className="text-[var(--mb-ink)]">${REPAYMENT_THRESHOLD.toLocaleString('en-AU')}</strong> in {FINANCIAL_YEAR}. Repayment income can include taxable income, reportable fringe benefits, net investment losses, reportable super contributions and exempt foreign-employment income. The ATO works out the final amount after you lodge your tax return.</p>
+      <p>You start making compulsory repayments when your repayment income exceeds <strong className="text-[var(--mb-ink)]">${REPAYMENT_THRESHOLD.toLocaleString('en-AU')}</strong> in {FINANCIAL_YEAR}. Repayment income can include taxable income, reportable fringe benefits, net investment losses, reportable super contributions and exempt foreign-employment income. The ATO works out the final amount after you lodge your tax return. The threshold can change each financial year. Beyond published years, this calculator estimates threshold growth separately from your income growth and debt indexation.</p>
     ),
   },
   {
     q: 'Does HECS-HELP charge interest?',
     a: (
-      <p>No interest is charged, but eligible debt is indexed each year to maintain its real value. The 1 June 2026 indexation rate was 2.8%. The rate can change each year, so this calculator lets you change the long-term assumption. <Link href="/how-hecs-indexation-works" className={linkClass}>Learn how indexation works.</Link></p>
+      <p>No interest is charged. Each 1 June, debt unpaid for more than 11 months can be indexed. The rate uses the lower of CPI and WPI. The actual 1 June 2026 rate was 2.8%; the calculator uses an adjustable assumption for planning, not a promise of future rates. <Link href="/how-hecs-indexation-works" className={linkClass}>Learn how indexation works.</Link></p>
     ),
   },
   {
@@ -63,7 +63,7 @@ const faqs = [
   {
     q: "What happens if I don't finish my degree?",
     a: (
-      <p>Any valid HELP charges already added to your account generally remain even if you leave the course. They can continue to be indexed and become repayable when your income reaches the threshold. <Link href="/real-cost-of-starting-uni-before-youre-ready" className={linkClass}>Explore the cost of starting before you are ready.</Link></p>
+      <p>Any valid HELP charges already added to your account generally remain even if you leave the course. They can continue to be indexed and become repayable when your repayment income exceeds the threshold. <Link href="/real-cost-of-starting-uni-before-youre-ready" className={linkClass}>Explore the cost of starting before you are ready.</Link></p>
     ),
   },
   {

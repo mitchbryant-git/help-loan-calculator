@@ -596,9 +596,9 @@
   .precision-timeline-mobile-detail { display:inline; }
   .hecs-precision .timeline-console__footer { display:flex; align-items:center; flex-wrap:wrap; gap:6px; min-height:27px; }
   .hecs-precision .timeline-console__footer > :is(.timeline-console__event-legend, .timeline-console__comparison) { flex-basis:100%; }
-  .precision-payoff-fy.precision-timeline-mobile-payoff { display:flex; margin-left:auto; align-items:center; gap:6px; color:#f7eee8; }
-  .precision-timeline-mobile-payoff span { font-weight:600; color:#f0dfe1; border-color:#ffffff48; }
-  .precision-timeline-mobile-payoff strong { font-size:15px; color:#ff8eae; }
+  .precision-payoff-fy.precision-timeline-mobile-payoff { display:flex; justify-content:flex-end; margin:0 13px 9px; align-items:center; gap:6px; }
+  .precision-timeline-mobile-payoff span { font-weight:700; color:#111411; border-color:#11141135; }
+  .precision-timeline-mobile-payoff strong { font-size:17px; color:#111411; }
 }
 /* HECS navigation uses the same moulded housing, recessed controls and cream inserts as the calculator. */
 .hecs-menu { position:fixed; inset:0; margin:auto; padding:0; border:0; background:transparent; color:#111411; width:min(440px,calc(100% - 24px)); max-width:none; max-height:calc(100dvh - 28px); overflow:visible; filter:drop-shadow(0 12px 20px #11141160); }
@@ -643,3 +643,45 @@
   .precision-chart-touch-details dd { font-weight:800; color:#fff; }
 }
 @media (max-width:359px) { .precision-sources-title { align-items:start; flex-direction:column; gap:3px; } }
+
+
+/* Approved HECS threshold review treatments, using the existing production housings. */
+.precision-assumptions-title { font:700 16px/1.2 var(--font-instrument-sans),Arial,sans-serif; }
+.precision-assumptions-intro { margin-top:5px !important; }
+.precision-assumption-caption { margin:0; color:#544b44; font:500 11px/1.4 var(--font-instrument-sans),Arial,sans-serif; }
+.precision-slider-track input:disabled { cursor:not-allowed; opacity:.55; }
+.precision-result-grid--horizon .precision-duration > strong { white-space:nowrap; }
+.precision-result-grid--horizon .precision-duration > strong::after { background:var(--precision-pink); box-shadow:inset 0 -1px #8e153b; }
+.precision-result-grid--horizon .precision-estimated-fy strong { white-space:nowrap; }
+.precision-remaining-panel { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:3px 8px; padding:10px 12px; margin-top:9px; border-radius:10px; background:#111411; border:1px solid #111411; color:#fff; box-shadow:inset 0 3px 5px #0009; }
+.precision-remaining-panel > span { font-size:13px; font-weight:700; }
+.precision-remaining-panel > strong { font:850 clamp(24px,2.6vw,36px)/1.1 var(--font-anybody),Arial,sans-serif; letter-spacing:-.04em; color:var(--precision-pink); }
+.precision-remaining-panel > small { grid-column:1/-1; font-size:11px; color:#e8d8d0; }
+.precision-threshold-insight { background:#edf9f3; border:1px solid #11141135; border-radius:10px; padding:12px 13px; margin-top:9px; color:var(--mb-ink); }
+.precision-threshold-insight h3 { display:flex; align-items:center; gap:7px; font-size:14px; font-weight:750; margin:0; }
+.precision-insight-icon { width:22px; height:22px; flex:0 0 22px; display:inline-grid; place-items:center; border:1px solid #11141155; border-radius:6px; background:var(--precision-mint); }
+.precision-threshold-insight p { font-size:12px; line-height:1.45; margin:7px 0; }
+.precision-insight-figures { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+.precision-insight-figures > div { min-width:0; background:#fffaf2; border:1px solid #11141124; border-radius:7px; padding:7px 9px; }
+.precision-insight-figures dt { font-size:10px; line-height:1.25; color:#4c4944; }
+.precision-insight-figures dd { margin:1px 0 0; font-size:17px; font-weight:800; overflow-wrap:anywhere; }
+.precision-insight-indexation dd { color:#a9224b; }
+.precision-insight-details { margin-top:9px; font-size:12px; }
+.precision-insight-details summary { cursor:pointer; font-weight:750; }
+.precision-insight-details a { color:#005cb9; text-decoration:underline; }
+.hecs-precision .precision-chart-year-metrics { display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px 15px; padding:9px 5px; margin:0; border-bottom:1px solid #ffffff25; color:#e8d8d0; font:500 11px/1.4 var(--font-instrument-sans),Arial,sans-serif; }
+.hecs-precision .precision-chart-year-metrics > div { display:flex; align-items:baseline; flex-wrap:wrap; gap:2px 7px; }
+.hecs-precision .precision-chart-year-metrics dd { color:#fff; font-weight:800; }
+.precision-chart-year-metrics small { color:var(--precision-yellow); font-size:10px; }
+.precision-ledger-threshold { display:block; white-space:normal; font-size:10px; line-height:1.28; color:#544b44; }
+@media (max-width:800px) {
+
+  .precision-threshold-insight { padding:10px; }
+  .hecs-precision .planner-assumption-heading { justify-content:space-between; }
+  .precision-remaining-panel { padding:9px 11px; }
+  .precision-insight-details summary { padding:3px 0; }
+}
+@media (max-width:365px) {
+  .precision-remaining-panel { grid-template-columns:1fr; }
+  .precision-insight-figures dd { font-size:15px; }
+}

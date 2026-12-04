@@ -10,7 +10,8 @@ import {
   Sparkles,
   Trash2,
 } from 'lucide-react';
-import { useId } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
+import './scenarioBuilder.css';
 
 import { formatCurrency } from '../../lib/hecsRates';
 
@@ -22,8 +23,8 @@ const PANELS = {
     colour: 'var(--mb-mint)',
   },
   promotion: {
-    title: 'Promotion or pay rise',
-    description: 'Add a larger one-off income increase in a future year.',
+    title: 'Promotion or income change',
+    description: 'Increase by a percentage or choose a new income.',
     icon: ArrowUp,
     colour: 'var(--mb-yellow)',
   },
@@ -41,7 +42,7 @@ const PANELS = {
   },
 };
 
-function CompactField({ label, value, onChange, suffix, fiscal, width = 'flex-1' }) {
+function CompactField({ label, value, onChange, suffix, fiscal, money, describedBy, width = 'flex-1' }) {
   const id = useId();
 
   return (
@@ -49,14 +50,19 @@ function CompactField({ label, value, onChange, suffix, fiscal, width = 'flex-1'
       <label htmlFor={id} className="mb-1.5 block font-instrument text-[9px] font-bold uppercase tracking-[0.1em] text-[var(--mb-muted)]">
         {label}
       </label>
-      <div className="precision-field-well">
+      <div className="precision-field-well" data-money={money && value !== '' ? true : undefined}>
+        {money ? <span aria-hidden="true">$</span> : null}
         <input
           id={id}
           type="number"
+          step={fiscal ? 1 : 'any'}
           value={value}
+          inputMode={fiscal ? 'numeric' : 'decimal'}
+          aria-describedby={describedBy}
           onChange={(event) => onChange(event.target.value)}
           className="precision-number"
         />
+        {money && value !== '' ? <span aria-hidden="true" className="precision-formatted-money">{Number(value).toLocaleString('en-AU')}</span> : null}
         {fiscal ? <span className="precision-fy-suffix" aria-hidden="true">{financialYearSuffix(value)}</span> : suffix ? <span aria-hidden="true">{suffix}</span> : null}
       </div>
     </div>
@@ -87,14 +93,14 @@ function ScenarioPanel({ kind, count, children }) {
   );
 }
 
-function AddButton({ onClick }) {
+function AddButton({ onClick, children = 'Add event', type = 'button' }) {
   return (
     <button
-      type="button"
+      type={type}
       onClick={onClick}
       className="precision-add-event"
     >
-      <Plus size={15} aria-hidden="true" /> Add event
+      <Plus size={15} aria-hidden="true" /> {children}
     </button>
   );
 }
@@ -111,7 +117,7 @@ function ItemList({ items, renderItem, onRemove }) {
             type="button"
             onClick={() => onRemove(index)}
             className="rounded-lg p-2 text-[var(--mb-muted)] transition hover:bg-[var(--mb-pink)]/10 hover:text-[var(--mb-pink)]"
-            aria-label="Remove scenario"
+            aria-label={'Remove ' + renderItem(item)}
           >
             <Trash2 size={15} />
           </button>
@@ -121,16 +127,78 @@ function ItemList({ items, renderItem, onRemove }) {
   );
 }
 
+function adjustmentLabel(kind, event) {
+  if (kind === 'incomeChange') return 'Set income to ' + formatCurrency(event.income);
+  if (kind === 'promotion') return 'Increase income by ' + event.percent + '%';
+  return 'Reduce income by ' + event.percent + '%';
+}
+
+function IncomeConflict({ conflict, onResolve, onCancel }) {
+  const titleId = useId();
+  const descriptionId = useId();
+  const heading = useRef(null);
+
+  useEffect(() => {
+    if (!conflict) return;
+    const previous = document.activeElement;
+    heading.current?.focus();
+    return () => {
+      if (previous instanceof HTMLElement && previous.isConnected) previous.focus();
+    };
+  }, [conflict]);
+
+  if (!conflict) return null;
+  const { year, existing, proposed } = conflict;
+
+  return (
+    <section className="precision-income-conflict" aria-labelledby={titleId} aria-describedby={descriptionId}>
+      <h3 id={titleId} tabIndex={-1} ref={heading}>One income change in {formatFinancialYear(year)}</h3>
+      <p id={descriptionId}>
+        {proposed
+          ? 'You already have an income change in this financial year. Keep the existing change or replace it with the new one.'
+          : 'This old scenario has competing income changes in this financial year. Choose which one to keep before recalculating.'}
+      </p>
+      <div className="precision-income-conflict__actions">
+        {existing.map(({ kind, index, event }) => (
+          <button key={kind + '-' + index} type="button" onClick={() => onResolve({ kind, index })}>
+            Keep: {adjustmentLabel(kind, event)}
+          </button>
+        ))}
+        {proposed ? (
+          <button type="button" data-primary onClick={() => onResolve('proposed')}>
+            Replace with: {adjustmentLabel(proposed.kind, proposed.event)}
+          </button>
+        ) : null}
+        <button type="button" onClick={onCancel}>Cancel</button>
+      </div>
+    </section>
+  );
+}
 export default function ScenarioBuilder({
   voluntary,
   promotion,
   careerBreak,
   reduction,
+  incomeChange,
+  incomeConflict,
+  onResolveIncomeConflict,
+  onCancelIncomeConflict,
+  incomeError,
 }) {
+  const [incomeMode, setIncomeMode] = useState('percent');
+  const [lastIncomePanel, setLastIncomePanel] = useState('promotion');
+  const incomeNoteId = useId();
+  const careerNoteId = useId();
+  const fixedMode = incomeMode === 'amount';
+  const incomeYear = promotion.temp.year;
+  const duringBreak = (year) => careerBreak.items.some(({ startYear, duration }) => (
+    Number(year) >= Number(startYear) && Number(year) < Number(startYear) + Number(duration)
+  ));
   return (
     <section className="precision-housing precision-housing--yellow" aria-labelledby="scenario-builder-title">
       <PrecisionHeading title="What could change?" id="scenario-builder-title" icon={Sparkles} detail="Add only the life events you want to test." />
-      <div className="precision-insert precision-events-insert">
+      <div id="hecs-income-events" className="precision-insert precision-events-insert">
+        <IncomeConflict conflict={incomeConflict} onResolve={onResolveIncomeConflict} onCancel={onCancelIncomeConflict} />
         <ScenarioPanel kind="voluntary" count={voluntary.items.length}>
           <div className="precision-event-form">
             <CompactField label="Financial year" fiscal value={voluntary.temp.year} onChange={(year) => voluntary.setTemp({ ...voluntary.temp, year })}  />
@@ -141,13 +209,47 @@ export default function ScenarioBuilder({
           <ItemList items={voluntary.items} renderItem={(item) => `${formatCurrency(item.amount)} in ${formatFinancialYear(item.year)}`} onRemove={voluntary.remove} />
         </ScenarioPanel>
 
-        <ScenarioPanel kind="promotion" count={promotion.items.length}>
-          <div className="precision-event-form">
-            <CompactField label="Financial year" fiscal value={promotion.temp.year} onChange={(year) => promotion.setTemp({ ...promotion.temp, year })}  />
-            <CompactField label="Increase" value={promotion.temp.percent} onChange={(percent) => promotion.setTemp({ ...promotion.temp, percent })} suffix="%" />
-            <AddButton onClick={() => promotion.add()} />
-          </div>
-          <ItemList items={promotion.items} renderItem={(item) => `+${item.percent}% income in ${formatFinancialYear(item.year)}`} onRemove={promotion.remove} />
+        <ScenarioPanel kind="promotion" count={promotion.items.length + (incomeChange?.items.length ?? 0)}>
+          <form onSubmit={(event) => { event.preventDefault(); setLastIncomePanel('promotion'); if (fixedMode) incomeChange?.add(); else promotion.add(); }}>
+            {incomeChange ? (
+              <div className="precision-income-mode" role="group" aria-label="Income change method">
+                <button type="button" aria-pressed={!fixedMode} onClick={() => setIncomeMode('percent')}>Increase by %</button>
+                <button type="button" aria-pressed={fixedMode} onClick={() => setIncomeMode('amount')}>Set new income</button>
+              </div>
+            ) : null}
+            <p className="precision-income-note" id={incomeNoteId}>
+              {fixedMode
+                ? 'Enter the income you expect to earn in that financial year. Annual income growth continues from this amount.'
+                : 'Increase the projected income for this financial year.'}
+            </p>
+            {duringBreak(incomeYear) ? (
+              <p className="precision-income-note" id={careerNoteId}>
+                During a career break, repayment income stays at $0. This changes the income your projection resumes after the break.
+              </p>
+            ) : null}
+            <div className="precision-event-form">
+              <CompactField label="Financial year" fiscal value={incomeYear} onChange={(year) => {
+                promotion.setTemp({ ...promotion.temp, year });
+              }} />
+              {fixedMode ? (
+                <CompactField label="New annual repayment income" money value={incomeChange.temp.income}
+                  describedBy={duringBreak(incomeYear) ? incomeNoteId + ' ' + careerNoteId : incomeNoteId}
+                  onChange={(income) => incomeChange.setTemp({ ...incomeChange.temp, income })} />
+              ) : (
+                <CompactField label="Increase" value={promotion.temp.percent} suffix="%"
+                  describedBy={duringBreak(incomeYear) ? incomeNoteId + ' ' + careerNoteId : incomeNoteId}
+                  onChange={(percent) => promotion.setTemp({ ...promotion.temp, percent })} />
+              )}
+              <AddButton type="submit">{fixedMode ? 'Add income change' : 'Add event'}</AddButton>
+            </div>
+          </form>
+          {incomeError && lastIncomePanel === 'promotion' ? <p role="alert" className="precision-income-note">{incomeError}</p> : null}
+          <ItemList items={promotion.items} renderItem={(item) => '+' + item.percent + '% income in ' + formatFinancialYear(item.year)} onRemove={promotion.remove} />
+          {incomeChange ? (
+            <ItemList items={incomeChange.items}
+              renderItem={(item) => formatCurrency(item.income) + ' income from ' + formatFinancialYear(item.year)}
+              onRemove={incomeChange.remove} />
+          ) : null}
         </ScenarioPanel>
 
         <ScenarioPanel kind="break" count={careerBreak.items.length}>
@@ -163,8 +265,10 @@ export default function ScenarioBuilder({
           <div className="precision-event-form">
             <CompactField label="Financial year" fiscal value={reduction.temp.year} onChange={(year) => reduction.setTemp({ ...reduction.temp, year })}  />
             <CompactField label="Decrease" value={reduction.temp.percent} onChange={(percent) => reduction.setTemp({ ...reduction.temp, percent })} suffix="%" />
-            <AddButton onClick={() => reduction.add()} />
+            <AddButton onClick={() => { setLastIncomePanel('reduction'); reduction.add(); }} />
           </div>
+          {duringBreak(reduction.temp.year) ? <p className="precision-income-note">During a career break, repayment income stays at $0. This changes the income your projection resumes after the break.</p> : null}
+          {incomeError && lastIncomePanel === 'reduction' ? <p role="alert" className="precision-income-note">{incomeError}</p> : null}
           <ItemList items={reduction.items} renderItem={(item) => `-${item.percent}% income in ${formatFinancialYear(item.year)}`} onRemove={reduction.remove} />
         </ScenarioPanel>
         <p className="precision-events-note">Your original path remains available for comparison.</p>

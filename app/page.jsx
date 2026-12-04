@@ -11,7 +11,7 @@ import {
   CURRENT_INDEXATION_RATE,
 } from '../lib/hecsRates';
 import { buildIndexedProjection, buildProjection } from '../lib/help/projection-engine.mjs';
-import { DEFAULT_THRESHOLD_GROWTH_ASSUMPTION, FIRST_MARGINAL_FY } from '../lib/help/indexed-thresholds.mjs';
+import { DEFAULT_THRESHOLD_GROWTH_ASSUMPTION, FIRST_MARGINAL_FY, findIncomeConflicts } from '../lib/help/indexed-thresholds.mjs';
 import PrimaryResult from '../components/help/PrimaryResult';
 import PlannerSetup from '../components/help/PlannerSetup';
 import ScenarioBuilder from '../components/help/ScenarioBuilder';
@@ -38,6 +38,17 @@ const ShareIcon = ({ size = 18, color = 'currentColor' }) => (
   </svg>
 );
 
+const incomeKeys = { promotion: 'promotions', reduction: 'reductions', incomeChange: 'incomeChanges' };
+
+function resolveIncomeYear(draft, year, keep, proposed) {
+  const next = { ...draft };
+  for (const [kind, key] of Object.entries(incomeKeys)) {
+    next[key] = draft[key].filter((event, index) => Number(event.year) !== year || (keep?.kind === kind && keep?.index === index));
+  }
+  if (proposed) next[incomeKeys[proposed.kind]].push(proposed.event);
+  return next;
+}
+
 // --- MAIN COMPONENT ---
 
 export default function App() {
@@ -54,10 +65,14 @@ export default function App() {
 
   const [tempVoluntary, setTempVoluntary] = useState({ year: 2027, amount: 5000 });
   const [tempPromo, setTempPromo] = useState({ year: 2028, percent: 20 });
+  const [tempIncome, setTempIncome] = useState({ year: 2028, income: 100000 });
   const [tempBreak, setTempBreak] = useState({ startYear: 2029, duration: 1 });
   const [tempReduction, setTempReduction] = useState({ year: 2031, percent: 20 });
 
   const [promotions, setPromotions] = useState([]);
+  const [incomeChanges, setIncomeChanges] = useState([]);
+  const [incomeConflict, setIncomeConflict] = useState(null);
+  const [incomeError, setIncomeError] = useState('');
   const [reductions, setReductions] = useState([]);
   const [voluntary, setVoluntary] = useState([]);
   const [breaks, setBreaks] = useState([]);
@@ -78,6 +93,7 @@ export default function App() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setTempVoluntary(prev => ({ ...prev, year: inputs.firstYear + 1 }));
     setTempPromo(prev => ({ ...prev, year: inputs.firstYear + 2 }));
+    setTempIncome(prev => ({ ...prev, year: inputs.firstYear + 2 }));
     setTempBreak(prev => ({ ...prev, startYear: inputs.firstYear + 3 }));
     setTempReduction(prev => ({ ...prev, year: inputs.firstYear + 5 }));
   }, [inputs.firstYear]);
@@ -111,11 +127,12 @@ export default function App() {
     if (Object.keys(overrides).length) setInputs(prev => ({ ...prev, ...overrides }));
     const { events, invalid } = getSharedEvents(params);
     if (events.promotions.length) setPromotions(events.promotions);
+    if (events.incomeChanges?.length) setIncomeChanges(events.incomeChanges);
     if (events.voluntary.length) setVoluntary(events.voluntary);
     if (events.breaks.length) setBreaks(events.breaks);
     if (events.reductions.length) setReductions(events.reductions);
     if (invalid) setShareNotice('This link included invalid life events. Those events were not applied.');
-    window.history.replaceState({}, '', `${window.location.pathname}#calculator`);
+    if (window.location.search) window.history.replaceState({}, '', `${window.location.pathname}#plan?${params.toString()}`);
     window.requestAnimationFrame(() => {
       document.getElementById('calculator')?.scrollIntoView({ block: 'start' });
     });
@@ -124,16 +141,17 @@ export default function App() {
   // --- CALCULATION ENGINE ---
   const projectionEngine = inputs.projectionModel === 'legacy' ? buildProjection : buildIndexedProjection;
   const projection = useMemo(() => {
-    try { return { rows: projectionEngine(inputs, { promotions, reductions, voluntary, breaks }), error: '' }; }
+    try { return { rows: projectionEngine(inputs, { promotions, reductions, voluntary, breaks, incomeChanges }), error: '' }; }
     catch (error) {
       const message = error.message.startsWith('Event year') ? error.message + ' Edit or remove life events outside your revised dates.' : error.message;
       return {rows: [], error: message};
     }
-  }, [inputs, promotions, reductions, breaks, voluntary, projectionEngine]);
+  }, [inputs, promotions, reductions, breaks, voluntary, incomeChanges, projectionEngine]);
   const timelineData = projection.rows;
   const resultError = shareError || projection.error;
 
-  const hasLifeEvents = promotions.length > 0 || reductions.length > 0 || voluntary.length > 0 || breaks.length > 0;
+  const isLegacy = inputs.projectionModel === 'legacy';
+  const hasLifeEvents = incomeChanges.length > 0 || promotions.length > 0 || reductions.length > 0 || voluntary.length > 0 || breaks.length > 0;
 
   // Base projection — same engine but no life events, for dual-line chart comparison
   const baseTimelineData = useMemo(
@@ -182,6 +200,7 @@ export default function App() {
         newNudge = { field, type: 'warning', msg: "Capped at 10%. Try 3-4%." };
       }
     }
+    if (field === 'thresholdGrowth') value = Math.max(0, Math.min(10, Number(value)));
     if (field === 'firstYear') {
       if (value.toString().length >= 4) value = Math.min(2100, Math.max(inputs.projectionModel === 'legacy' ? 2020 : FIRST_MARGINAL_FY, Math.trunc(value)));
     }
@@ -202,11 +221,15 @@ export default function App() {
       startingIncome: 70000,
       indexationRate: CURRENT_INDEXATION_RATE,
       wageGrowth: DEFAULT_WAGE_GROWTH,
-    thresholdGrowth: DEFAULT_THRESHOLD_GROWTH_ASSUMPTION,
+      thresholdGrowth: DEFAULT_THRESHOLD_GROWTH_ASSUMPTION,
       projectionModel: 'indexed',
       firstYear: 2026,
       startingAge: 22
     });
+    setIncomeConflict(null);
+    setIncomeError('');
+    setIncomeChanges([]);
+    setTempIncome({ year: 2028, income: 100000 });
     setPromotions([]);
     setReductions([]);
     setVoluntary([]);
@@ -220,10 +243,105 @@ export default function App() {
     setTempReduction({ year: 2031, percent: 20 });
   };
 
-  const upgradeLegacy = () => {
+  const readIncome = () => ({ promotions, reductions, incomeChanges });
+  const writeIncome = (draft) => {
+    setPromotions(draft.promotions);
+    setReductions(draft.reductions);
+    setIncomeChanges(draft.incomeChanges);
+  };
+
+  const advanceIncomeForm = (kind, year) => {
+    const next = Math.min(Number(inputs.firstYear) + 49, year + 1);
+    if (kind === 'promotion' || kind === 'incomeChange') {
+      setTempPromo(current => ({ ...current, year: next }));
+      setTempIncome(current => ({ ...current, year: next }));
+    } else {
+      setTempReduction(current => ({ ...current, year: next }));
+    }
+  };
+
+  const addIncome = (kind, raw) => {
+    if (isLegacy) {
+      setIncomeError('Recalculate with the updated model before adding an income change.');
+      return;
+    }
+    if (incomeConflict) return;
+    const year = Number(raw.year);
+    const amountKey = kind === 'incomeChange' ? 'income' : 'percent';
+    const value = Number(raw[amountKey]);
+    const min = kind === 'incomeChange' ? 0 : 1;
+    const max = kind === 'incomeChange' ? 500000 : 100;
+    if (raw[amountKey] === '' || !Number.isFinite(value) || value < min || value > max ||
+        !Number.isInteger(year) || !inputs.firstYear || year < Number(inputs.firstYear) || year > Number(inputs.firstYear) + 49) {
+      setIncomeError(kind === 'incomeChange'
+        ? 'Enter an annual income from $0 to $500,000 and a financial year within your plan.'
+        : 'Enter a valid percentage and a financial year within your plan.');
+      return;
+    }
+    setIncomeError('');
+    const draft = readIncome();
+    const proposed = { kind, event: {year, [amountKey]: value} };
+    const key = incomeKeys[kind];
+    const candidate = { ...draft, [key]: [...draft[key], proposed.event] };
+    const conflict = findIncomeConflicts(candidate).find(item => item.year === year);
+    if (conflict) {
+      setIncomeConflict({
+        year,
+        existing: conflict.events.filter(item => !(item.kind === kind && item.index === draft[key].length)),
+        proposed,
+        draft,
+      });
+      return;
+    }
+    writeIncome(candidate);
+    advanceIncomeForm(kind, year);
+  };
+
+  const finishLegacyUpgrade = () => {
     const adjusted = Number(inputs.firstYear) < FIRST_MARGINAL_FY;
     setInputs(prev => ({ ...prev, firstYear: Math.max(FIRST_MARGINAL_FY, Number(prev.firstYear) || 2026), projectionModel: 'indexed', thresholdGrowth: DEFAULT_THRESHOLD_GROWTH_ASSUMPTION }));
-    if (adjusted) setShareNotice('The first financial year changed to 2025–26, the earliest year supported by the updated model. Review any earlier life events.');
+    setIncomeError('');
+    setShareNotice(adjusted
+      ? 'The first financial year changed to 2025-26, the earliest year supported by the updated model. Review any earlier life events.'
+      : 'This plan now uses the updated repayment thresholds.');
+  };
+
+  const upgradeLegacy = () => {
+    const draft = readIncome();
+    const conflict = findIncomeConflicts(draft)[0];
+    if (!conflict) {
+      finishLegacyUpgrade();
+      return;
+    }
+    setIncomeConflict({ year: conflict.year, existing: conflict.events, proposed: null, draft });
+    window.requestAnimationFrame(() => document.getElementById('hecs-income-events')?.scrollIntoView({ block: 'center' }));
+  };
+
+  const resolveIncomeConflict = (choice) => {
+    if (!incomeConflict) return;
+    const { draft, year, proposed, existing } = incomeConflict;
+    if (choice === 'proposed' && !proposed) return;
+    if (choice !== 'proposed' && !existing.some(item => item.kind === choice?.kind && item.index === choice?.index)) return;
+    const next = resolveIncomeYear(draft, year, typeof choice === 'object' ? choice : null, choice === 'proposed' ? proposed : null);
+    if (!proposed) {
+      const conflict = findIncomeConflicts(next)[0];
+      if (conflict) {
+        setIncomeConflict({ year: conflict.year, existing: conflict.events, proposed: null, draft: next });
+        return;
+      }
+      finishLegacyUpgrade();
+    } else if (choice === 'proposed') {
+      advanceIncomeForm(proposed.kind, year);
+    }
+    writeIncome(next);
+    setIncomeConflict(null);
+  };
+
+  const removeIncome = (kind, index) => {
+    if (incomeConflict) return;
+    const key = incomeKeys[kind];
+    const draft = readIncome();
+    writeIncome({ ...draft, [key]: draft[key].filter((_, itemIndex) => itemIndex !== index) });
   };
 
   const finalYear = timelineData.length > 0 ? timelineData[timelineData.length - 1].year : inputs.firstYear;
@@ -244,7 +362,7 @@ export default function App() {
 
 
           <div className="hecs-header-actions">
-            <button
+            {!isLegacy && <button
               onClick={() => setShowShareModal(true)}
               disabled={Boolean(resultError)}
               className="precision-key precision-masthead-key"
@@ -252,7 +370,7 @@ export default function App() {
             >
               <span className="precision-key-icon"><ShareIcon size={17} color="var(--mb-sky)" /></span>
               <span className="hidden md:inline text-xs font-bold uppercase tracking-wider font-montserrat">Share</span>
-            </button>
+            </button>}
 
             <button
               onClick={handleReset}
@@ -311,6 +429,7 @@ export default function App() {
               breaks={breaks}
               promotions={promotions}
               reductions={reductions}
+              incomeChanges={incomeChanges}
               voluntary={voluntary}
               hasLifeEvents={hasLifeEvents}
             />
@@ -337,14 +456,30 @@ export default function App() {
               promotion={{
                 items: promotions,
                 temp: tempPromo,
-                setTemp: setTempPromo,
-                add: () => {
-                  if (!tempPromo.year || !tempPromo.percent) return;
-                  setPromotions([...promotions, { year: tempPromo.year, percent: tempPromo.percent }]);
-                  setTempPromo((current) => ({ ...current, year: Number(current.year) + 1 }));
+                setTemp: value => {
+                  setIncomeError('');
+                  setTempPromo(value);
+                  setTempIncome(current => ({ ...current, year: value.year }));
                 },
-                remove: (index) => setPromotions(promotions.filter((_, itemIndex) => itemIndex !== index)),
+                add: () => addIncome('promotion', tempPromo),
+                remove: index => removeIncome('promotion', index),
               }}
+              incomeChange={{
+                items: incomeChanges,
+                temp: tempIncome,
+                setTemp: value => {
+                  setIncomeError('');
+                  setTempIncome(value);
+                  setTempPromo(current => ({ ...current, year: value.year }));
+                },
+                add: () => addIncome('incomeChange', tempIncome),
+                remove: index => removeIncome('incomeChange', index),
+              }}
+              incomeConflict={incomeConflict}
+              onResolveIncomeConflict={resolveIncomeConflict}
+              onCancelIncomeConflict={() => setIncomeConflict(null)}
+              incomeError={incomeError}
+              isLegacy={isLegacy}
               careerBreak={{
                 items: breaks,
                 temp: tempBreak,
@@ -359,17 +494,13 @@ export default function App() {
               reduction={{
                 items: reductions,
                 temp: tempReduction,
-                setTemp: setTempReduction,
-                add: () => {
-                  if (!tempReduction.year || !tempReduction.percent) return;
-                  setReductions([...reductions, { year: tempReduction.year, percent: tempReduction.percent }]);
-                  setTempReduction((current) => ({ ...current, year: Number(current.year) + 1 }));
-                },
-                remove: (index) => setReductions(reductions.filter((_, itemIndex) => itemIndex !== index)),
+                setTemp: value => { setIncomeError(''); setTempReduction(value); },
+                add: () => addIncome('reduction', tempReduction),
+                remove: index => removeIncome('reduction', index),
               }}
             />
 
-            {!resultError ? <ShareResultsCard onOpen={() => setShowShareModal(true)} /> : null}
+            {!isLegacy && !resultError ? <ShareResultsCard onOpen={() => setShowShareModal(true)} /> : null}
           </aside>
         </div>
 
@@ -468,10 +599,11 @@ export default function App() {
       </main>
 
       <ShareResult
-        open={showShareModal && !resultError}
+        open={showShareModal && !resultError && !isLegacy}
         onClose={closeShare}
         inputs={inputs}
         promotions={promotions}
+        incomeChanges={incomeChanges}
         voluntary={voluntary}
         breaks={breaks}
         reductions={reductions}

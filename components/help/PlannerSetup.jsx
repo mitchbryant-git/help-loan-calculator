@@ -1,9 +1,7 @@
 import { PrecisionHeading } from './PrecisionHousing';
 import { financialYearSuffix } from './financialYear';
-import { ChartNoAxesColumnIncreasing, ChevronDown, Layers, SlidersHorizontal } from 'lucide-react';
+import { ChartNoAxesColumnIncreasing, Layers, SlidersHorizontal, TrendingUp } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
-
-import { CURRENT_INDEXATION_TOOLTIP } from '../../lib/hecsRates';
 
 function InfoHint({ text, label }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -90,7 +88,7 @@ function NumberField({ label, value, onChange, suffix, fiscal, help, nudge }) {
   );
 }
 
-function AssumptionSlider({ label, value, onChange, help, colour, icon: Icon }) {
+function AssumptionSlider({ label, value, onChange, help, colour, disabled = false, icon: Icon }) {
   const id = useId();
   const [localValue, setLocalValue] = useState(value);
   const debounceTimer = useRef(null);
@@ -125,13 +123,15 @@ function AssumptionSlider({ label, value, onChange, help, colour, icon: Icon }) 
         max="10"
         step="0.1"
         value={localValue}
+        disabled={disabled}
+        aria-valuetext={localValue + '%'}
         onChange={(event) => updateValue(Number(event.target.value))}
         className="h-2 w-full cursor-pointer appearance-none rounded-full bg-black/10 accent-[var(--slider-colour)]"
         style={{ '--slider-colour': colour, '--slider-progress': String(localValue * 10) + '%' }}
       />
       <span className="precision-slider-scale" aria-hidden="true"><span>0%</span><span>10%</span></span>
       </div>
-      <output htmlFor={id}>{localValue}%</output>
+      <output htmlFor={id}>{disabled ? 'Frozen' : localValue + '%'}</output>
       </div>
     </div>
   );
@@ -165,15 +165,9 @@ export default function PlannerSetup({ inputs, onInputChange, nudge }) {
         />
       </div>
 
-      <details className="planner-setup__assumptions group" open>
-        <summary className="flex cursor-pointer list-none items-center justify-between gap-4 marker:hidden">
-          <div>
-            <p className="font-impact text-[10px] uppercase tracking-[0.12em] text-[var(--mb-muted)]">Planning assumptions</p>
-            <p className="mt-1 font-instrument text-xs leading-relaxed text-[var(--mb-muted)]">Adjust these if you have a better estimate.</p>
-          </div>
-          <ChevronDown size={20} className="text-[var(--mb-ink)] transition-transform group-open:rotate-180" />
-        </summary>
-
+      <section className="planner-setup__assumptions" aria-labelledby="hecs-assumptions-title">
+        <h3 id="hecs-assumptions-title" className="precision-assumptions-title">Planning assumptions</h3>
+        <p className="precision-assumption-caption precision-assumptions-intro">Adjust these to explore a different future.</p>
         <div className="planner-setup__assumption-grid precision-assumption-grid">
           <AssumptionSlider
             label="Annual income growth"
@@ -181,7 +175,18 @@ export default function PlannerSetup({ inputs, onInputChange, nudge }) {
             onChange={(value) => onInputChange('wageGrowth', value)}
             colour="var(--mb-sky)"
             icon={ChartNoAxesColumnIncreasing}
-            help="Average yearly increase across the life of the loan. Use promotions below for larger one-off jumps."
+            help="How much you expect your repayment income to rise each year. Use an income change below to model a bigger jump."
+          />
+          <AssumptionSlider
+            label="Annual repayment threshold growth"
+            value={inputs.projectionModel === 'legacy' ? 0 : inputs.thresholdGrowth}
+            disabled={inputs.projectionModel === 'legacy'}
+            onChange={(value) => onInputChange('thresholdGrowth', value)}
+            colour="var(--mb-sky)"
+            icon={TrendingUp}
+            help={inputs.projectionModel === 'legacy'
+              ? 'This shared plan uses the old frozen-threshold model. Recalculate with the updated rules to adjust future threshold growth.'
+              : 'How fast the income level at which compulsory repayments start rises in future years. The 3.1% starting estimate is based on historical Australian earnings, not a forecast. Published thresholds are used where available; this rate applies to future years only.'}
           />
           <AssumptionSlider
             label="Annual debt indexation"
@@ -189,18 +194,9 @@ export default function PlannerSetup({ inputs, onInputChange, nudge }) {
             onChange={(value) => onInputChange('indexationRate', value)}
             colour="var(--mb-sky)"
             icon={Layers}
-            help={CURRENT_INDEXATION_TOOLTIP}
+            help="How much eligible unpaid debt grows each year. Actual indexation is the lower of CPI and WPI. The 2.8% default was the rate on 1 June 2026, not a forecast."
           />
-          {inputs.projectionModel === 'indexed' ? (
-            <AssumptionSlider
-              label="Annual threshold growth"
-              value={inputs.thresholdGrowth}
-              onChange={(value) => onInputChange('thresholdGrowth', value)}
-              colour="var(--mb-sky)"
-              icon={ChartNoAxesColumnIncreasing}
-              help="How quickly the income cut-offs for HELP repayments rise in future years. This does not change your income or add to your debt. Choose 0% to hold future thresholds steady."
-            />
-          ) : null}
+          <p className="precision-assumption-caption">Income growth and repayment threshold growth are separate. All three rates are planning assumptions.</p>
           <div className="grid grid-cols-2 gap-4">
             <NumberField
               label="First financial year"
@@ -216,8 +212,9 @@ export default function PlannerSetup({ inputs, onInputChange, nudge }) {
               help="Your age in the first working year so the result can estimate your payoff age."
             />
           </div>
+          <p className="precision-assumption-caption">Enter debt and repayment income in dollars for your selected starting year.</p>
         </div>
-      </details>
+      </section>
       </div>
     </section>
   );

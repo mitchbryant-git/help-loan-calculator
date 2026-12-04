@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildIndexedProjection, buildProjection } from '../lib/help/projection-engine.mjs';
-import { calculateIndexedRepayment, thresholdsForFY, validateThresholdGrowth, DEFAULT_THRESHOLD_GROWTH_ASSUMPTION, HELP_REVIEW_RULESET } from '../lib/help/indexed-thresholds.mjs';
+import { calculateIndexedRepayment, thresholdsForFY, validateThresholdGrowth, DEFAULT_THRESHOLD_GROWTH_ASSUMPTION, HELP_REVIEW_RULESET, HELP_RULESET, findIncomeConflicts } from '../lib/help/indexed-thresholds.mjs';
 import { buildShareUrl, getSharedEvents, getSharedPlanParams, getSharedProjectionSettings } from '../lib/help/share-plan.mjs';
 const example={startingDebt:50000,startingIncome:70000,firstYear:2026,startingAge:22,wageGrowth:3.1,indexationRate:2.8};
 const year2026=thresholdsForFY(2026);
@@ -101,7 +101,8 @@ test('versioned private links persist rule ID and explicit growth including zero
   const url=new URL(buildShareUrl({...example,projectionModel:'indexed',thresholdGrowth:0},noEvents));
   assert.equal(url.search,'');
   const params=getSharedPlanParams(url);
-  assert.equal(params.get('r'),HELP_REVIEW_RULESET);
+  assert.equal(params.get('v'),'3');
+  assert.equal(params.get('r'),HELP_RULESET);
   assert.deepEqual(getSharedProjectionSettings(params),{projectionModel:'indexed',thresholdGrowth:0});
   assert.deepEqual(getSharedProjectionSettings(new URLSearchParams('d=10000')),{projectionModel:'legacy',thresholdGrowth:0});
   assert.equal(getSharedPlanParams({search:'?utm_source=chat'}),null);
@@ -114,4 +115,149 @@ test('unsafe events from older shared URLs are discarded with a count',()=>{
   ])}));
   assert.equal(invalid,3);
   assert.deepEqual(events.voluntary,[{year:2027,amount:600}]);
+});
+
+
+test('independently calculated benchmark ledger matches across income-growth relationships',()=>{
+  // Expected cents from the Decimal audit, with nominal results and inclusive 50-year horizon.
+  const fixtures=[
+    [0,2045,0,7301062,2301062],
+    [2,2056,0,9081725,4081725],
+    [3.1,2075,18417443,822344,14239787],
+    [4,2075,19862189,7080,14869269],
+  ];
+  for(const [thresholdGrowth,lastFY,remaining,totalPaid,totalIndexation] of fixtures){
+    const rows=buildIndexedProjection({...example,thresholdGrowth});
+    const last=rows.at(-1);
+    assert.equal(last.year,lastFY);
+    assert.equal(cents(last.endBalance),remaining);
+    assert.equal(cents(rows.reduce((a,r)=>a+r.voluntary+r.compulsory,0)),totalPaid);
+    assert.equal(cents(rows.reduce((a,r)=>a+r.indexation,0)),totalIndexation);
+    for(const row of rows){
+      assert.equal(cents(row.startBalance+row.indexation-row.compulsory-row.voluntary),cents(row.endBalance));
+    }
+  }
+});
+
+test('specific income starts on the selected year, and different years compound in chronological order',()=>{
+  const rows=buildIndexedProjection({ ...example, startingDebt:450000,wageGrowth:4,indexationRate:0,maxYears:6 },{
+    incomeChanges:[{year:2030,income:200000},{year:2027,income:100000}],
+    promotions:[{year:2028,percent:20}],
+    reductions:[{year:2029,percent:10}],
+    voluntary:[{year:2030,amount:1500}],
+  });
+  // 100000 + ordinary growth in 2028, then a 20% raise;
+  // 2029 gets ordinary growth and a 10% reduction;
+  // 2030 replaces that trajectory without another 4% until 2031.
+  assert.deepEqual(rows.map(r=>cents(r.repaymentIncome)),[7000000,10000000,12480000,11681280,20000000,20800000]);
+  assert.equal(rows[4].voluntary,1500);
+  // Hand-derived statutory slices: 2030 uses 78,559 / 146,565;
+  // 2031 uses 80,994 / 151,109 from the unrounded AWE ratio.
+  assert.equal(cents(rows[4].compulsory),1928485);
+  assert.equal(cents(rows[5].compulsory),2018872);
+  assert.equal(cents(rows[4].startBalance-20784.85),cents(rows[4].endBalance));
+});
+
+test('career break gates income while evolving the underlying pay across both boundaries',()=>{
+  const rows=buildIndexedProjection({
+    ...example,startingDebt:450000,indexationRate:0,wageGrowth:5,maxYears:6,
+  }, {
+    breaks:[{startYear:2027,duration:2}],
+    incomeChanges:[{year:2027,income:100000},{year:2028,income:120000}],
+    promotions:[{year:2030,percent:10}],
+    voluntary:[{year:2028,amount:2500}],
+  });
+  assert.deepEqual(rows.map(r=>r.isBreak),[false,true,true,false,false,false]);
+  assert.deepEqual(rows.map(r=>cents(r.baselineIncome)),[7000000,10000000,12000000,12600000,14553000,15280650]);
+  assert.deepEqual(rows.map(r=>cents(r.repaymentIncome)),[7000000,0,0,12600000,14553000,15280650]);
+  assert.deepEqual(rows.slice(1,3).map(r=>r.compulsory),[0,0]);
+  assert.equal(rows[2].voluntary,2500);
+  const ordinary=buildIndexedProjection({...example,startingDebt:450000,indexationRate:0,wageGrowth:5,maxYears:4},{
+    breaks:[{startYear:2027,duration:2}],incomeChanges:[{year:2027,income:100000}]
+  });
+  assert.deepEqual(ordinary.map(r=>cents(r.baselineIncome)),[7000000,10000000,10500000,11025000]);
+  assert.deepEqual(ordinary.map(r=>cents(r.repaymentIncome)),[7000000,0,0,11025000]);
+});
+
+test('legacy competing events preserve original results; corrected model never silently picks one',()=>{
+  // Independently verified reproduction: 70,000 x 1.20 x .90 = 75,600;
+  // 15% x (75,600 - 69,528) = 910.80; 50,000 + 1,400 - 910.80 = 50,489.20.
+  const legacy=new URLSearchParams({e:JSON.stringify([
+    {t:'p',y:2026,pct:20}, {t:'r',y:2026,pct:10},
+  ])});
+  const {events,invalid}=getSharedEvents(legacy);
+  assert.equal(invalid,0);
+  const [oldRow]=buildProjection(example,events);
+  assert.equal(oldRow.taxableIncome,75600);
+  assert.equal(cents(oldRow.compulsory),91080);
+  assert.equal(cents(oldRow.endBalance),5048920);
+  assert.deepEqual(findIncomeConflicts(events).map(({year,events})=>[year,events.map(({kind,index})=>[kind,index])]),[
+    [2026,[['promotion',0],['reduction',0]]],
+  ]);
+  assert.throws(()=>buildIndexedProjection(example,events),/Conflicting years.*2026/);
+  assert.throws(()=>buildShareUrl({...example,projectionModel:'indexed'},events),/Conflicting years/);
+  const [explicitReplacement]=buildIndexedProjection(example,{...events,promotions:[],reductions:[],incomeChanges:[{year:2026,income:90000}]});
+  assert.equal(explicitReplacement.repaymentIncome,90000);
+  assert.equal(cents(explicitReplacement.compulsory),307080);
+  assert.equal(cents(buildIndexedProjection(example,{...events,promotions:[],reductions:[]})[0].compulsory),7080);
+});
+
+test('every competing event pairing is rejected at calculation validation, including same type',()=>{
+  const year=2027;
+  const p={year,percent:15},r={year,percent:22},i={year,income:90000},i2={year,income:80000};
+  for(const events of [
+    {promotions:[p,p]},{reductions:[r,r]},{incomeChanges:[i,i2]},
+    {promotions:[p],reductions:[r]}, {incomeChanges:[i],promotions:[p]}, {incomeChanges:[i],reductions:[r]},
+  ]) assert.throws(()=>buildIndexedProjection(example,events),/Conflicting years.*2027/);
+  assert.deepEqual(findIncomeConflicts({
+    incomeChanges:[{year:2031,income:90000},i,{year:2031,income:30000}],
+    promotions:[p],
+  }).map(group=>group.year),[2027,2031]);
+  for(const income of ['','3xyz',-1,NaN,500001,null])
+    assert.throws(()=>buildIndexedProjection(example,{incomeChanges:[{year,income}]}),/New annual repayment income/);
+});
+
+test('specific zero income and a future first year do not receive hidden growth',()=>{
+  const rows=buildIndexedProjection({...example,firstYear:2030,maxYears:4},{
+    incomeChanges:[{year:2031,income:0},{year:2032,income:100000}],
+  });
+  assert.deepEqual(rows.map(r=>cents(r.repaymentIncome)),[7000000,0,10000000,10310000]);
+  assert.equal(rows[0].thresholds.lower,78559);
+  assert.equal(rows[0].compulsory,0);
+  assert.equal(rows[1].compulsory,0);
+  assert.throws(()=>buildIndexedProjection(example,{incomeChanges:[{year:2076,income:60000}]}),/Event year/);
+});
+
+test('release scenario roundtrips through a private fragment including specific years, cents and zero',()=>{
+  const inputs={...example,projectionModel:'indexed',thresholdGrowth:2.75};
+  const originalEvents={
+    ...noEvents,
+    incomeChanges:[{year:2028,income:0},{year:2035,income:200000.5}],
+    promotions:[{year:2027,percent:20}],
+    reductions:[{year:2026,percent:0}],
+    breaks:[{startYear:2034,duration:2}],
+    voluntary:[{year:2035,amount:1000},{year:2036,amount:0}],
+  };
+  const url=new URL(buildShareUrl(inputs,originalEvents));
+  assert.equal(url.search,'');
+  const params=getSharedPlanParams(url);
+  const {events,invalid}=getSharedEvents(params);
+  assert.equal(invalid,0);
+  assert.deepEqual(events,originalEvents);
+  assert.deepEqual(buildIndexedProjection({...example,...getSharedProjectionSettings(params)},events),buildIndexedProjection(inputs,originalEvents));
+  assert.deepEqual(getSharedProjectionSettings(new URLSearchParams({v:'2',m:'indexed',r:HELP_REVIEW_RULESET,t:'3.1'})),{projectionModel:'indexed',thresholdGrowth:3.1});
+  assert.throws(()=>buildShareUrl(example,originalEvents),/Recalculate/);
+  params.set('v','2');
+  assert.equal(getSharedEvents(params).events.incomeChanges.length,0);
+  assert.throws(()=>getSharedProjectionSettings(params),/cannot reproduce/);
+});
+
+test('uncapped legacy overspend remains historical only, and corrected v3 caps the same scenario',()=>{
+  const inputs={...example,startingDebt:1000};
+  const events={voluntary:[{year:2026,amount:1500}]};
+  assert.equal(buildProjection(inputs,events)[0].voluntary,1500);
+  const [row]=buildIndexedProjection(inputs,events);
+  assert.equal(row.voluntary,1000);
+  assert.equal(row.voluntaryNotApplied,500);
+  assert.equal(row.endBalance,0);
 });

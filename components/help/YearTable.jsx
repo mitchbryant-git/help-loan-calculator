@@ -94,10 +94,15 @@ export default function YearTable({ timelineData }) {
 
                 <dl className="year-table__mobile-metrics">
                   <MobileMetric
-                    label="Income"
+                    label="Repayment income"
                     value={formatCurrency(row.taxableIncome)}
                     tone="ink"
                   />
+                  {row.thresholds ? <MobileMetric
+                    label={'Minimum threshold (' + (row.thresholds.status === 'published' ? 'published' : 'estimated') + ')'}
+                    value={formatCurrency(row.thresholds.lower)}
+                    tone="ink"
+                  /> : null}
                   <MobileMetric
                     label="Indexation added"
                     value={signedCurrency(row.indexation, '+')}
@@ -126,7 +131,7 @@ export default function YearTable({ timelineData }) {
               <thead>
                 <tr>
                   <th scope="col">Financial year and age</th>
-                  <th scope="col">Income</th>
+                  <th scope="col">Repayment income</th>
                   <th scope="col">Indexation added</th>
                   <th scope="col">Compulsory repaid</th>
                   <th scope="col">Extra repaid</th>
@@ -142,6 +147,7 @@ export default function YearTable({ timelineData }) {
                     </th>
                     <td>
                       <span className="year-table__desktop-value">{formatCurrency(row.taxableIncome)}</span>
+                      {row.thresholds ? <small className="precision-ledger-threshold">Threshold {formatCurrency(row.thresholds.lower)} ({row.thresholds.status === 'published' ? 'published' : 'estimated'})</small> : null}
                       <EventNotes notes={row.notes} />
                     </td>
                     <td>
