@@ -7,6 +7,7 @@ import {
   Instrument_Sans,
 } from "next/font/google";
 import "./globals.css";
+import "./hecs-precision-cut.css";
 
 const anybody = Anybody({
   variable: "--font-anybody",

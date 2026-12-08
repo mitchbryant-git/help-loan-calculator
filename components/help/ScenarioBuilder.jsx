@@ -84,7 +84,7 @@ function ScenarioPanel({ kind, count, children }) {
           <span className="mt-0.5 block font-instrument text-xs leading-relaxed text-[var(--mb-muted)]">{panel.description}</span>
         </span>
         {count > 0 ? (
-          <span className="rounded-full bg-[var(--mb-ink)] px-2.5 py-1 font-mono text-[10px] font-bold text-white">{count}</span>
+          <span className="precision-event-count rounded-full bg-[var(--mb-ink)] px-2.5 py-1 font-mono text-[10px] font-bold text-white">{count}</span>
         ) : null}
         <ChevronDown size={18} className="shrink-0 text-[var(--mb-muted)] transition-transform group-open:rotate-180" />
       </summary>
@@ -111,12 +111,12 @@ function ItemList({ items, renderItem, onRemove }) {
   return (
     <ul className="mt-4 space-y-2">
       {items.map((item, index) => (
-        <li key={`${JSON.stringify(item)}-${index}`} className="flex items-center justify-between gap-3 rounded-xl border border-black/10 bg-[var(--mb-cream)] px-3 py-2.5">
+        <li key={`${JSON.stringify(item)}-${index}`} className="precision-event-entry flex items-center justify-between gap-3 rounded-xl border border-black/10 bg-[var(--mb-cream)] px-3 py-2.5">
           <span className="font-instrument text-xs font-semibold text-[var(--mb-ink)]">{renderItem(item)}</span>
           <button
             type="button"
             onClick={() => onRemove(index)}
-            className="rounded-lg p-2 text-[var(--mb-muted)] transition hover:bg-[var(--mb-pink)]/10 hover:text-[var(--mb-pink)]"
+            className="precision-event-remove rounded-lg p-2 text-[var(--mb-muted)] transition hover:bg-[var(--mb-pink)]/10 hover:text-[var(--mb-pink)]"
             aria-label={'Remove ' + renderItem(item)}
           >
             <Trash2 size={15} />

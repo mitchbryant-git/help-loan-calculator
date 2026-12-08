@@ -1,0 +1,254 @@
+/*
+ * HECS-specific Precision Cut consistency pass.
+ * Paint the nested frame rather than clipping interactive content. The compact
+ * payoff summary, share-image artwork, slider tracks/thumbs and chart marks
+ * deliberately retain their approved shapes.
+ */
+:is(.hecs-calculator-page.hecs-precision, .atn-guide) {
+  --hecs-cut-readout: 10px;
+  --hecs-cut-panel: 9px;
+  --hecs-cut-action: 8px;
+  --hecs-cut-field: 5px;
+  --hecs-cut-well: 5px;
+  --hecs-cut-tag: 3px;
+}
+@supports (clip-path: polygon(0 0, 100% 0, 100% 100%)) {
+  /* Layered surface: the real element retains its layout, outline and hit area. */
+  .hecs-calculator-page.hecs-precision :is(
+    .precision-field-well, :where(.precision-assumption) output,
+    .precision-small-icon, .precision-key-icon,
+    :where(.precision-housing:not(.primary-result)) .precision-section-icon,
+    .precision-event-icon, .precision-event-count,
+    .precision-event-entry, .precision-event-remove,
+    .precision-add-event, :where(.precision-income-mode) button, .precision-income-conflict,
+    :where(.precision-income-conflict) button, .precision-faq-toggle,
+    .precision-share-shortcut, :where(.precision-share-shortcut) .share-launch__icon,
+    .precision-dialog-close, .share-centre__body, .share-action,
+    .hecs-menu__module, .hecs-menu__close, .hecs-menu__key, .hecs-menu__icon,
+    .year-table__toggle-icon, .year-table__year-card, .year-table__balance,
+    :where(.timeline-console__active-strip) li
+  ),
+  .hecs-calculator-page.hecs-precision .planner-info-hint > .precision-hint,
+  .atn-guide.atn-guide :is(
+    .hero-icon, .mini-recess, .brief-icon, .rail-cta-icon, .recess,
+    .compare-arrow, .nav-icon, .nav-key, .example-numbers,
+    .threshold-compare, .example-figures, .guide-example-note, .source-note
+  ) {
+    --hecs-cut: var(--hecs-cut-panel);
+    --hecs-edge: #9f9185;
+    --hecs-face: #f2eae5;
+    --hecs-edge-space: 1px;
+    --hecs-inner-light: none;
+    --hecs-outer-cut: max(0px, var(--hecs-cut));
+    --hecs-inner-cut: max(0px, calc(var(--hecs-cut) - var(--hecs-edge-space) * .586));
+    position: relative;
+    isolation: isolate;
+    background: transparent;
+    border-color: transparent;
+    border-radius: 0;
+    box-shadow: none;
+
+    &::before, &::after {
+      --hecs-paint-cut: var(--hecs-outer-cut);
+      content: "";
+      position: absolute;
+      pointer-events: none;
+      clip-path: polygon(
+        var(--hecs-paint-cut) 0, calc(100% - var(--hecs-paint-cut)) 0,
+        100% var(--hecs-paint-cut), 100% calc(100% - var(--hecs-paint-cut)),
+        calc(100% - var(--hecs-paint-cut)) 100%, var(--hecs-paint-cut) 100%,
+        0 calc(100% - var(--hecs-paint-cut)), 0 var(--hecs-paint-cut)
+      );
+      inset: -1px;
+      z-index: -2;
+      background: var(--hecs-edge);
+    }
+    &::after {
+      --hecs-paint-cut: var(--hecs-inner-cut);
+      inset: calc(var(--hecs-edge-space) - 1px);
+      z-index: -1;
+      background: var(--hecs-face);
+      box-shadow: var(--hecs-inner-light);
+    }
+  }
+
+  .hecs-calculator-page.hecs-precision .precision-field-well {
+    --hecs-cut: var(--hecs-cut-field);
+    --hecs-edge: #a8998c;
+    --hecs-face: #f9f4ef;
+    --hecs-inner-light: inset 0 2px 4px #11141129;
+  }
+  .hecs-calculator-page.hecs-precision .precision-assumption output {
+    --hecs-cut: var(--hecs-cut-field);
+    --hecs-edge: #b5a79d;
+    --hecs-face: var(--mb-cream);
+  }
+  .hecs-calculator-page.hecs-precision .planner-info-hint > .precision-hint {
+    --hecs-cut: var(--hecs-cut-field);
+    --hecs-edge: #8e857e;
+    --hecs-face: #fffaf5;
+    position: absolute;
+    filter: drop-shadow(0 3px 5px #11141133);
+  }
+  .hecs-calculator-page.hecs-precision :is(
+    .precision-small-icon, .precision-key-icon,
+    .precision-housing:not(.primary-result) .precision-section-icon,
+    .precision-event-icon, .precision-faq-toggle,
+    .precision-share-shortcut .share-launch__icon,
+    .hecs-menu__module, .hecs-menu__icon, .year-table__toggle-icon
+  ),
+  .atn-guide.atn-guide :is(.hero-icon,.mini-recess,.brief-icon,.rail-cta-icon,.recess,.compare-arrow,.nav-icon) {
+    --hecs-cut: var(--hecs-cut-well);
+    --hecs-edge: #11141155;
+    --hecs-inner-light: inset 0 2px 3px #11141127, inset 0 -1px #ffffff65;
+  }
+  .hecs-calculator-page.hecs-precision .precision-small-icon { --hecs-face: #fffaf5; }
+  .hecs-calculator-page.hecs-precision .precision-key-icon,
+  .atn-guide.atn-guide .recess {
+    --hecs-face: #1114110b;
+    --hecs-edge: #11141128;
+  }
+  .hecs-calculator-page.hecs-precision .precision-housing:not(.primary-result) .precision-section-icon,
+  .atn-guide.atn-guide :is(.hero-icon,.mini-recess) {
+    --hecs-face: color-mix(in srgb, var(--accent), #111411 19%);
+  }
+  .hecs-calculator-page.hecs-precision .precision-housing--pink .precision-section-icon { --hecs-face: #bd3159; }
+  .hecs-calculator-page.hecs-precision .precision-event-icon { --hecs-face: var(--panel-colour); }
+  .hecs-calculator-page.hecs-precision .precision-faq-toggle { --hecs-face: var(--mb-yellow); }
+  .hecs-calculator-page.hecs-precision .precision-share-shortcut .share-launch__icon {
+    --hecs-face: #c4f1e9; --hecs-edge: #8ebbb0;
+  }
+  .hecs-calculator-page.hecs-precision .hecs-menu__module { --hecs-face: #008c77; }
+  .hecs-calculator-page.hecs-precision .hecs-menu__icon { --hecs-face: var(--nav-key); }
+  .hecs-calculator-page.hecs-precision .year-table__toggle-icon { --hecs-face: #0052a6; }
+  .hecs-calculator-page.hecs-precision .precision-event-count {
+    --hecs-cut: var(--hecs-cut-tag);
+    --hecs-face: var(--mb-ink);
+    --hecs-edge: var(--mb-ink);
+  }
+  .hecs-calculator-page.hecs-precision .precision-event-entry { --hecs-face: var(--mb-cream); }
+  .hecs-calculator-page.hecs-precision .precision-event-remove {
+    --hecs-cut: var(--hecs-cut-well);
+    min-width: 44px;
+    min-height: 44px;
+    display: grid;
+    place-items: center;
+  }
+  .hecs-calculator-page.hecs-precision .precision-event-remove:hover {
+    --hecs-face: color-mix(in srgb, var(--mb-pink) 14%, #fff9f2);
+    color: #a9224b;
+  }
+  .hecs-calculator-page.hecs-precision :is(
+    .precision-add-event, .precision-dialog-close, .precision-share-shortcut,
+    .share-action, .hecs-menu__close, .hecs-menu__key
+  ),
+  .atn-guide.atn-guide .nav-key {
+    --hecs-cut: var(--hecs-cut-action);
+    --hecs-edge-space: 2px;
+    --hecs-inner-light: inset 0 1px #ffffff85, inset 0 -2px #11141125;
+  }
+  .hecs-calculator-page.hecs-precision .precision-add-event {
+    --hecs-face: var(--mb-ink);
+    --hecs-edge: #66625b;
+    min-height: 44px;
+  }
+  .hecs-calculator-page.hecs-precision :is(.precision-dialog-close,.hecs-menu__close) {
+    --hecs-face: #f7f0e8; min-width: 44px; min-height: 44px;
+  }
+  /* Share keeps its approved ink primary and light secondary faces. */
+  .hecs-calculator-page.hecs-precision .share-action {
+    --hecs-face: var(--mb-paper);
+    --hecs-edge: #a8998c;
+    color: var(--mb-ink);
+  }
+  .hecs-calculator-page.hecs-precision .share-action--mint {
+    --hecs-face: var(--mb-ink);
+    --hecs-edge: #66625b;
+    color: var(--mb-paper);
+  }
+  .hecs-calculator-page.hecs-precision .share-action:not(:disabled):hover {
+    --hecs-face: #f7f0e8;
+  }
+  .hecs-calculator-page.hecs-precision .share-action--mint:not(:disabled):hover {
+    --hecs-face: #262923;
+  }
+  .hecs-calculator-page.hecs-precision .share-action:not(:disabled):active { transform: translateY(1px); }
+  .hecs-calculator-page.hecs-precision :is(.hecs-menu__key:hover,.precision-share-shortcut:hover),
+  .atn-guide.atn-guide .nav-key:hover { --hecs-face: #fff7ef; }
+  .hecs-calculator-page.hecs-precision :is(.precision-income-mode button,.precision-income-conflict button) {
+    --hecs-cut: var(--hecs-cut-field);
+    --hecs-face: #f8f1e8;
+  }
+  .hecs-calculator-page.hecs-precision :is(.precision-income-mode button[aria-pressed=true], .precision-income-conflict button[data-primary]) {
+    --hecs-face: var(--mb-yellow);
+    --hecs-edge: #9c7d11;
+    --hecs-inner-light: inset 0 2px 3px #11141130;
+  }
+  .hecs-calculator-page.hecs-precision .precision-income-conflict { --hecs-face: #f9f4ef; }
+  .hecs-calculator-page.hecs-precision .year-table__year-card { --hecs-face: #f5ede6; }
+  .hecs-calculator-page.hecs-precision .year-table__balance {
+    --hecs-cut: var(--hecs-cut-field);
+    --hecs-face: #cbf2e9;
+    --hecs-edge: #86aba3;
+  }
+  .hecs-calculator-page.hecs-precision .year-table__desktop-wrap {
+    --hecs-table-cut: var(--hecs-cut-panel);
+    clip-path: polygon(
+      var(--hecs-table-cut) 0, calc(100% - var(--hecs-table-cut)) 0,
+      100% var(--hecs-table-cut), 100% calc(100% - var(--hecs-table-cut)),
+      calc(100% - var(--hecs-table-cut)) 100%, var(--hecs-table-cut) 100%,
+      0 calc(100% - var(--hecs-table-cut)), 0 var(--hecs-table-cut)
+    );
+  }
+  .hecs-calculator-page.hecs-precision .timeline-console__active-strip li {
+    --hecs-cut: var(--hecs-cut-tag);
+    --hecs-edge: #ffffff47;
+    --hecs-face: #242723;
+  }
+  .hecs-calculator-page.hecs-precision .hecs-menu__header { background: var(--mb-mint); }
+  .atn-guide.atn-guide :is(.example-numbers,.example-figures) {
+    --hecs-cut: var(--hecs-cut-readout);
+    --hecs-edge: var(--ink); --hecs-face: var(--ink);
+  }
+  .atn-guide.atn-guide .threshold-compare { --hecs-face: var(--cream); }
+  .atn-guide.atn-guide .guide-example-note {
+    --hecs-face: var(--reading);
+    --hecs-edge: var(--seam);
+    border-left-width: 1px;
+    padding-left: 20px;
+  }
+  .atn-guide.atn-guide .source-note {
+    --hecs-edge: color-mix(in srgb, var(--yellow), var(--ink) 35%);
+    --hecs-face: color-mix(in srgb, var(--yellow) 21%, var(--reading));
+    border-left-width: 1px;
+    padding-left: 17px;
+  }
+  .atn-guide.atn-guide .brief-icon { --hecs-face: var(--cream); }
+  .atn-guide.atn-guide .rail-cta-icon { --hecs-face: var(--mint); }
+  .atn-guide.atn-guide :is(.compare-arrow,.tone-blue) { --hecs-face: var(--blue); }
+  .atn-guide.atn-guide .tone-mint { --hecs-face: var(--mint); }
+  .atn-guide.atn-guide .tone-yellow { --hecs-face: var(--yellow); }
+  .atn-guide.atn-guide .tone-pink { --hecs-face: var(--pink); }
+  .atn-guide.atn-guide .dialog-head .nav-icon {
+    --hecs-face: color-mix(in srgb, var(--accent) 65%, var(--ink));
+    background: transparent;
+  }
+
+  @media (forced-colors: active) {
+    .hecs-calculator-page.hecs-precision :is(button, summary, a, .precision-field-well):focus-visible,
+    .atn-guide.atn-guide :is(button, summary, a):focus-visible {
+      outline: 2px solid Highlight;
+    }
+    .hecs-calculator-page.hecs-precision .precision-field-well:focus-within { outline: 2px solid Highlight; }
+  }
+}
+
+/* Keep the two labelled fields and their help targets within their own columns. */
+@media (max-width: 360px) {
+  .hecs-calculator-page.hecs-precision .planner-info-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 25px;
+    min-height: 30px;
+    align-items: center;
+  }
+}
