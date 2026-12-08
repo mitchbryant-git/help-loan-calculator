@@ -1,8 +1,7 @@
 /*
  * HECS-specific Precision Cut consistency pass.
- * Paint the nested frame rather than clipping interactive content. The compact
- * payoff summary, share-image artwork, slider tracks/thumbs and chart marks
- * deliberately retain their approved shapes.
+ * Paint the nested frame rather than clipping interactive content. Preserve the
+ * compact payoff layout, share-image artwork and functional chart shapes.
  */
 :is(.hecs-calculator-page.hecs-precision, .atn-guide) {
   --hecs-cut-readout: 10px;
@@ -17,7 +16,9 @@
   .hecs-calculator-page.hecs-precision :is(
     .precision-field-well, :where(.precision-assumption) output,
     .precision-small-icon, .precision-key-icon,
-    :where(.precision-housing:not(.primary-result)) .precision-section-icon,
+    .precision-section-icon,
+    :where(.primary-result) .precision-cost-readout,
+    :where(.primary-result) .precision-split,
     .precision-event-icon, .precision-event-count,
     .precision-event-entry, .precision-event-remove,
     .precision-add-event, :where(.precision-income-mode) button, .precision-income-conflict,
@@ -29,6 +30,8 @@
     :where(.timeline-console__active-strip) li
   ),
   .hecs-calculator-page.hecs-precision .planner-info-hint > .precision-hint,
+  :is(.hecs-calculator-page.hecs-precision, .atn-guide) .precision-guide-cap
+    :is(.precision-guide-icon, .precision-guide-arrow),
   .atn-guide.atn-guide :is(
     .hero-icon, .mini-recess, .brief-icon, .rail-cta-icon, .recess,
     .compare-arrow, .nav-icon, .nav-key, .example-numbers,
@@ -92,7 +95,7 @@
   }
   .hecs-calculator-page.hecs-precision :is(
     .precision-small-icon, .precision-key-icon,
-    .precision-housing:not(.primary-result) .precision-section-icon,
+    .precision-section-icon,
     .precision-event-icon, .precision-faq-toggle,
     .precision-share-shortcut .share-launch__icon,
     .hecs-menu__module, .hecs-menu__icon, .year-table__toggle-icon
@@ -108,11 +111,33 @@
     --hecs-face: #1114110b;
     --hecs-edge: #11141128;
   }
-  .hecs-calculator-page.hecs-precision .precision-housing:not(.primary-result) .precision-section-icon,
+  .hecs-calculator-page.hecs-precision .precision-section-icon,
   .atn-guide.atn-guide :is(.hero-icon,.mini-recess) {
     --hecs-face: color-mix(in srgb, var(--accent), #111411 19%);
   }
   .hecs-calculator-page.hecs-precision .precision-housing--pink .precision-section-icon { --hecs-face: #bd3159; }
+  .hecs-calculator-page.hecs-precision .primary-result .precision-cost-readout {
+    --hecs-cut: var(--hecs-cut-readout);
+    --hecs-edge: #0a0d0a;
+    --hecs-face: var(--mb-ink);
+    --hecs-inner-light: inset 0 3px 5px #0009;
+  }
+  .hecs-calculator-page.hecs-precision .primary-result .precision-split {
+    --hecs-cut: var(--hecs-cut-panel);
+    --hecs-edge: #008a79;
+    --hecs-face: #e1faf5;
+  }
+  /* GuideKeys renders the same pair in Go deeper and on related guide cards. */
+  :is(.hecs-calculator-page.hecs-precision, .atn-guide) .precision-guide-cap
+    :is(.precision-guide-icon, .precision-guide-arrow) {
+    --hecs-cut: var(--hecs-cut-well);
+    --hecs-edge: color-mix(in srgb, var(--card-accent) 79%, var(--mb-ink));
+    --hecs-face: color-mix(in srgb, var(--card-accent) 92%, var(--mb-ink));
+    --hecs-inner-light: inset 0 2px 3px #11141132;
+  }
+  :is(.hecs-calculator-page.hecs-precision, .atn-guide) .precision-guide-cap .precision-guide-arrow {
+    --hecs-face: color-mix(in srgb, var(--card-accent) 86%, white);
+  }
   .hecs-calculator-page.hecs-precision .precision-event-icon { --hecs-face: var(--panel-colour); }
   .hecs-calculator-page.hecs-precision .precision-faq-toggle { --hecs-face: var(--mb-yellow); }
   .hecs-calculator-page.hecs-precision .precision-share-shortcut .share-launch__icon {
